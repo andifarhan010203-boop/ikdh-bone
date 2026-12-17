@@ -78,6 +78,36 @@ dialog{max-width:94vw;max-height:92vh;padding:8px;border:1px solid var(--acc);bo
 #galat{color:#ffd98a;margin-top:8px}#tanya{width:min(330px,92vw);padding:20px}#tanya p{color:var(--ink)}
 .aksi{display:flex;gap:6px;margin-top:8px}.aksi a{flex:1;text-align:center;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 4px;font-size:12px;background:#ffffff0d}
 .gal .up{display:none!important}.gal .foto{flex-wrap:wrap}.gal .foto img{width:110px;height:90px}
+</style><style>
+:root,:root[data-theme]{--bg:#eef3fd;--card:#fff;--ink:#0d1b3d;--mut:#5a6b8c;--line:#d5e0f7;--acc:#1463f3;--on:#fff;color-scheme:light}
+body{background:#eef3fd}#sea,.orb,.hero h1,.hero p:not(.clock p){display:none}.clock p{display:block!important}
+main{padding:0 16px 110px}
+header{margin:0 -16px;padding:20px 16px 76px;background:linear-gradient(135deg,#14305f,#2f74d8 70%,#62aaff);border-radius:0 0 34px 34px;color:#fff}header small{color:#dbe8ff}header b{font-size:20px}header b::after{content:'Halo, Anggota';display:block}body.admin header b::after{content:'Halo, Pengurus'}header b{font-size:0}header b::after{font-size:21px}
+header img{filter:none;background:#fff;border-radius:50%;padding:3px}#masuk{color:#0d1b3d;background:#fff;border:0}
+.stat{position:relative;margin:-58px 0 18px;padding:18px;border-radius:26px;background:#122a4d;box-shadow:0 14px 30px #122a4d44}
+.ring{background:radial-gradient(#122a4d 58%,transparent 60%),conic-gradient(#22c55e var(--s),#60a5fa 0 var(--j),#dbe4f5 0);box-shadow:none;color:#fff}
+.stat button{background:#ffffff12;border:0;padding:10px 4px;box-shadow:none}.stat [aria-pressed=true]{box-shadow:0 0 0 2px var(--c)}
+#nav{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#nav button{border:0;border-radius:20px;background:#cfe0ff;color:var(--ink);padding:12px 2px;font-size:12px;font-weight:600;box-shadow:0 6px 14px #6d8fd033}#nav button span{display:block;line-height:0;margin-bottom:8px;filter:drop-shadow(0 5px 4px #0a2f7a44)}#nav [aria-pressed=true]{background:#14305f;color:#fff}
+.judul{margin:0 0 10px;font-size:18px}
+.box,.tide,.clock div,input,select,nav button{background:#fff;border-color:#fff;box-shadow:0 8px 20px #8aa4d433,inset 0 1px 0 #fff}
+.clock{justify-content:center}.clock div{flex:1;min-width:0}.clock b{color:var(--acc);text-shadow:none}.clock p{text-align:center}.hero{display:block;padding:4px 0}
+.next{background:linear-gradient(120deg,#0b4fd6,#2b86ff);color:#fff;border:0}.next small{color:#e3eeff}
+.tide .on i,.tide button:hover i{box-shadow:0 4px 12px #1463f366}
+.month:before{box-shadow:0 0 0 5px #1463f322}
+article:hover{box-shadow:0 12px 26px #1463f333}
+.tag.Belum{color:#8a5a00;border-color:#e9c46a}.tag.Selesai{color:#0a7a42}
+.step{--c:#a86500}.step.Berjalan{--c:#0b63d6}.step.Selesai{--c:#0a7a42}.stat .step,.stat button{--c:#ffd98a}.stat button.Berjalan{--c:#7cc4ff}.stat button.Selesai{--c:#6dffb8}
+.step button{background:#f2f6ff;border-color:#d5e0f7}.step button.now{background:#fff;box-shadow:0 3px 10px #8aa4d455}
+.aksi a{background:#f2f6ff}
+#gerbang{background:radial-gradient(circle at 0 0,#bcd0ff 0 18%,transparent 19%),radial-gradient(circle at 100% 30%,#c6d7ff 0 11%,transparent 12%),radial-gradient(circle at 100% 100%,#cddbff 0 22%,transparent 23%),#eaf0fc}
+.kartu{background:none;border:0;box-shadow:none}.kartu h2{font-size:28px}
+#glogo{width:180px;padding:22px;border-radius:44px;background:linear-gradient(145deg,#fff,#dfe8fb);box-shadow:0 18px 36px #8aa4d466,inset 0 2px 0 #fff;filter:none}
+.kartu button,.kartu input{border-radius:99px;background:linear-gradient(145deg,#fff,#e6eefc);border:1px solid #fff;box-shadow:0 8px 18px #8aa4d444;padding:16px}
+.kartu button.utama,#tanya button.utama{background:linear-gradient(90deg,#1e7bff,#1c3fe0);color:#fff;box-shadow:0 10px 24px #1e5bff66}#anggota::after{content:'  →'}
+#galat{color:#b42318}dialog#tanya,dialog#lihat{background:#fff;color:var(--ink)}#tanya input{background:#f2f6ff}
+#bawah{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-around;align-items:center;background:#fff;border-radius:28px 28px 0 0;padding:8px 6px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #8aa4d455}
+#bawah button{border:0;background:none;font-size:11px;min-width:60px}#bawah span{display:block;font-size:22px}
+#bawah .tengah{margin-top:-34px;width:66px;height:66px;min-width:0;padding:6px;border-radius:50%;background:linear-gradient(145deg,#3d93ff,#1c56e0);box-shadow:0 8px 20px #1e5bff77}#bawah .tengah img{width:100%;border-radius:50%;background:#fff}
 </style></head><body><dialog id="lihat"><img alt="Foto kegiatan"><button type="button">Tutup</button></dialog><div id="gerbang" role="dialog" aria-modal="true" aria-label="Pilih cara masuk"><div class="kartu"><img id="glogo" alt="Logo IKDH Cabang Bone"><h2>IKDH Cabang Bone</h2><p>Timeline kegiatan 2026–2027</p>
 <div id="pilih"><button type="button" class="utama" id="anggota">Masuk sebagai Anggota</button><button type="button" id="jadi">🔒 Masuk sebagai Pengurus</button></div>
 <button type="button" id="pasang">📲 Pasang di layar utama</button><p id="cara" role="status"></p><form id="gform" hidden><input id="gpin" type="password" placeholder="PIN pengurus" aria-label="PIN pengurus" autocomplete="off"><p id="galat" role="alert"></p><button class="utama">Masuk</button><button type="button" id="balik">Kembali</button></form></div></div>
@@ -207,4 +237,24 @@ g.fillStyle='#7ff7ff';for(const[x,y,r]of P){g.globalAlpha=.15+r/6;g.beginPath();
 g.globalAlpha=1;for(let k=0;k<3;k++){g.beginPath();g.moveTo(0,h);for(let x=0;x<=w+20;x+=20)g.lineTo(x,h-70+k*18+Math.sin(x/(130+k*40)+t/(900+k*300))*22);g.lineTo(w,h);g.fillStyle=['#1b8cff1c','#22c8e81c','#4ff3ff14'][k];g.fill()}
 if(!still)requestAnimationFrame(sea)}
 sea(0);
+</script><script>
+$('stat').after($('nav'));$('nav').insertAdjacentHTML('beforebegin','<h2 class="judul">Menu utama</h2>');
+$('nav').after($('next'),document.querySelector('.hero'),$('tide'));
+$('muat').after($('stat'));$('stat').after(document.querySelector('.judul'),$('nav'));
+const svg=x=>`<svg viewBox="0 0 48 48" width="44" height="44">${x}</svg>`;
+const kotak=(x,y,w,h,r,c)=>`<rect x="${x}" y="${y+3}" width="${w}" height="${h}" rx="${r}" fill="#0a2f7a" opacity=".35"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#${c})"/>`;
+document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+[['biru','#6cc0ff','#1450d8'],['putih','#ffffff','#cfdcf7'],['hijau','#7df0a8','#0f9d58'],['emas','#ffe08a','#f08a00']].map(([i,a,b])=>`<linearGradient id="${i}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('')+'</defs></svg>');
+const ikon={
+timeline:svg(kotak(6,8,36,34,8,'putih')+'<path d="M6 19v-3q0-8 8-8h20q8 0 8 8v3z" fill="url(#biru)"/>'+[14,24,34].map(x=>`<circle cx="${x}" cy="26" r="3" fill="url(#biru)"/><circle cx="${x}" cy="35" r="3" fill="url(#${x==24?'emas':'biru'})"/>`).join('')+kotak(13,4,5,9,2.5,'emas')+kotak(30,4,5,9,2.5,'emas')),
+rutin:svg(kotak(5,5,38,38,13,'biru')+'<g fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 23q0-9 10-9h9m-4-5 5 5-5 5M34 25q0 9-10 9h-9m4-5-5 5 5 5"/></g>'),
+progres:svg(kotak(5,24,10,18,4,'emas')+kotak(19,14,10,28,4,'hijau')+kotak(33,5,10,37,4,'biru')),
+galeri:svg(kotak(5,8,38,32,8,'biru')+'<rect x="10" y="13" width="28" height="22" rx="4" fill="url(#putih)"/><circle cx="30" cy="20" r="4" fill="url(#emas)"/><path d="m11 34 10-13 7 9 4-4 6 8z" fill="url(#hijau)"/>')},
+nama={timeline:'Timeline',rutin:'Rutin',progres:'Progres',galeri:'Galeri'};
+function hias(){$('nav').querySelectorAll('button').forEach(b=>{if(!b.querySelector('span'))b.innerHTML=`<span aria-hidden="true">${ikon[b.dataset.v]}</span>${nama[b.dataset.v]}`})}
+new MutationObserver(hias).observe($('nav'),{childList:true});hias();
+document.body.insertAdjacentHTML('beforeend','<div id="bawah"><button data-go="atas"><span>🏠</span>Beranda</button><button data-go="cari"><span>🔍</span>Cari</button><button class="tengah" data-go="timeline" aria-label="Timeline"><img alt=""></button><button data-go="galeri"><span>🖼️</span>Galeri</button><button data-go="akun"><span>👤</span>Pengurus</button></div>');
+document.querySelector('#bawah img').src=document.querySelector('header img').src;
+$('bawah').onclick=e=>{const g=e.target.closest('[data-go]')?.dataset.go;if(!g)return;if(g=='atas')return scrollTo({top:0,behavior:'smooth'});if(g=='akun')return $('masuk').click();
+view=g=='galeri'?'galeri':'timeline';draw();$(g=='cari'?'q':'out').scrollIntoView({behavior:'smooth',block:'center'});if(g=='cari')$('q').focus({preventScroll:true})};
+const tirai=()=>$('bawah').hidden=!$('gerbang').hidden;new MutationObserver(tirai).observe($('gerbang'),{attributes:true});tirai();
 </script></body></html>
