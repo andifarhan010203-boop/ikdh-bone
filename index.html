@@ -288,7 +288,7 @@ galeri:svg(kotak(5,8,38,32,8,'biru')+'<rect x="10" y="13" width="28" height="22"
 nama={timeline:'Timeline',rutin:'Rutin',progres:'Progres',galeri:'Galeri'};
 function hias(){$('nav').querySelectorAll('button').forEach(b=>{if(!b.querySelector('span'))b.innerHTML=`<span aria-hidden="true">${ikon[b.dataset.v]}</span>${nama[b.dataset.v]}`})}
 new MutationObserver(hias).observe($('nav'),{childList:true});hias();
-document.body.insertAdjacentHTML('beforeend','<div id="bawah"><button data-go="atas"><span>🏠</span>Beranda</button><button data-go="cari"><span>🔍</span>Cari</button><button class="tengah" data-go="tentang" aria-label="Tentang IKDH"><img alt=""></button><button data-go="galeri"><span>🖼️</span>Galeri</button><button data-go="akun"><span>👤</span>Pengurus</button></div>');
+document.body.insertAdjacentHTML('beforeend','<div id="bawah"><button data-go="atas"><span>🏠</span>Beranda</button><button data-go="cari"><span>🔍</span>Cari</button><button class="tengah" data-go="tentang" aria-label="Tentang IKDH"><img alt=""></button><button data-go="galeri"><span>🖼️</span>Galeri</button><button data-go="akun"><span>👤</span>Profil</button></div>');
 document.querySelector('#bawah img').src=document.querySelector('header img').src;
 $('bawah').onclick=e=>{const g=e.target.closest('[data-go]')?.dataset.go;if(!g)return;if(g=='tentang')return tentang();if(g=='atas')return scrollTo({top:0,behavior:'smooth'});if(g=='akun')return $('masuk').click();
 view=g=='galeri'?'galeri':'timeline';draw();$(g=='cari'?'q':'out').scrollIntoView({behavior:'smooth',block:'center'});if(g=='cari')$('q').focus({preventScroll:true})};
@@ -385,4 +385,20 @@ s.animate([{scale:.2,opacity:.8},{scale:4,opacity:0}],{duration:550,easing:'ease
 </script>
 <style>header b::after,body.admin header b::after{content:attr(data-sapa)}#galatNama{color:#b42318;margin:6px 0 0}.sapaan #pilih{display:none}#halo{margin-top:22px;font-size:20px;color:var(--acc);animation:naik .6s both}
 .riak{position:fixed;z-index:40;width:34px;height:34px;margin:-17px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 20%,#7a7bffaa 50%,transparent 70%)}</style>
+<script>
+document.body.insertAdjacentHTML('beforeend','<dialog id="profil" aria-label="Profil"><i id="pava"></i><h2 id="pnama"></h2><span id="pperan"></span><p id="pket"></p><button type="button" id="paksi" class="utama"></button><button type="button" id="pganti">Ganti nama</button><button type="button" id="ptutup">Tutup</button></dialog>');
+const admin=()=>document.body.classList.contains('admin');
+function peranUI(){const a=admin();$('masuk').textContent=a?'🔓 Pengurus':'👤 Anggota'}
+$('masuk').onclick=()=>{const a=admin();$('pava').textContent=(namaku||'?')[0].toUpperCase();$('pnama').textContent=namaku||'Tamu';$('pperan').textContent=a?'Pengurus':'Anggota';
+$('pket').textContent=a?'Kamu bisa mengubah status, mengunggah, dan menghapus foto.':'Kamu bisa melihat agenda, status, dan galeri kegiatan.';
+$('paksi').textContent=a?'Keluar dari mode pengurus':'Masuk sebagai Pengurus';$('profil').showModal()};
+$('paksi').onclick=()=>{$('profil').close();if(admin()){pin='';document.body.classList.remove('admin')}else gerbang(true)};
+$('pganti').onclick=()=>{$('profil').close();gerbang(false);$('nama').select()};
+$('ptutup').onclick=()=>$('profil').close();
+new MutationObserver(peranUI).observe(document.body,{attributes:true,attributeFilter:['class']});peranUI();
+</script>
+<style>#masuk{display:none!important}#profil{width:min(340px,92vw);padding:24px;border:0;border-radius:30px;text-align:center;background:linear-gradient(160deg,#fff,#e9ebff);color:var(--ink);box-shadow:0 30px 60px #2a2a7c66}#profil[open]{animation:naik .5s}#profil::backdrop{background:#14143caa;backdrop-filter:blur(6px)}
+#pava{display:grid;place-items:center;width:84px;height:84px;margin:auto;border-radius:50%;font:800 36px 'Exo 2',sans-serif;font-style:normal;color:#fff;background:linear-gradient(145deg,#8f90ff,#4b3fd6);box-shadow:0 6px 0 #372fa8,0 16px 24px #5b5ce666}#profil h2{margin:16px 0 4px}#pperan{display:inline-block;padding:2px 14px;border-radius:99px;background:#dfe1ff;color:#2a2a7c;font-weight:600}
+#profil button{display:block;width:100%;margin-top:10px;padding:13px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink)}#profil button.utama{border:0;color:#fff;background:linear-gradient(90deg,#1b1d52,#4b3fd6)}
+body.admin #pava{background:linear-gradient(145deg,#ffd36b,#e08a00);box-shadow:0 6px 0 #a86500,0 16px 24px #e08a0066}body.admin #pperan,body.admin #masuk{background:#ffe7b0;color:#6b4200}body.admin #bawah{border-top:3px solid #f0a020}</style>
 </body></html>
