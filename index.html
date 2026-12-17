@@ -306,7 +306,7 @@ const garis=d=>`<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stro
 const lihat=new IntersectionObserver(a=>a.forEach(x=>{if(x.isIntersecting)x.target.classList.remove('dalam')}),{threshold:.08});
 const amati=()=>document.querySelectorAll('article:not([data-d]),.next:not([data-d]),.tide:not([data-d])').forEach(el=>{el.dataset.d=1;el.style.animation='none';el.classList.add('dalam');lihat.observe(el)});
 amati();new MutationObserver(amati).observe($('out'),{childList:true});
-addEventListener('pointermove',e=>{const c=e.target.closest('article,.stat,.next');document.querySelectorAll('.miring').forEach(x=>{if(x!=c){x.style.transform='';x.classList.remove('miring')}});if(!c)return;const r=c.getBoundingClientRect();c.classList.add('miring');c.style.transform=`perspective(700px) rotateY(${((e.clientX-r.left)/r.width-.5)*8}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*8}deg) translateY(-4px)`});
+addEventListener('pointermove',e=>{if(e.pointerType!='mouse')return;const c=e.target.closest('article,.stat,.next');document.querySelectorAll('.miring').forEach(x=>{if(x!=c){x.style.transform='';x.classList.remove('miring')}});if(!c)return;const r=c.getBoundingClientRect();c.classList.add('miring');c.style.transform=`perspective(700px) rotateY(${((e.clientX-r.left)/r.width-.5)*8}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*8}deg) translateY(-4px)`});
 addEventListener('pointerup',()=>document.querySelectorAll('.miring').forEach(x=>{x.style.transform='';x.classList.remove('miring')}));
 </script><script>
 const DIV=[
@@ -379,9 +379,17 @@ if(namaku){const g=$('gerbang'),p=document.createElement('p');p.id='halo';sapa()
 setTimeout(()=>{g.classList.remove('sapaan');p.remove();if($('gform').hidden)masukApp()},1200)}
 new MutationObserver(()=>{$('kembali').hidden=!sudahMasuk}).observe($('gerbang'),{attributes:true});
 new MutationObserver(sapa).observe(document.body,{attributes:true,attributeFilter:['class']});sapa();
-addEventListener('pointerdown',e=>{const t=e.target.closest('button,.up,.aksi a,summary');if(!t||t.disabled)return;navigator.vibrate?.(10);
-const s=document.createElement('i');s.className='riak';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';(t.closest('dialog')||document.body).append(s);
-s.animate([{scale:.2,opacity:.8},{scale:4,opacity:0}],{duration:550,easing:'ease-out'}).onfinish=()=>s.remove()});
+const tenang=matchMedia('(prefers-reduced-motion:reduce)');
+function efek(kelas,x,y,induk,dari,ke,ms){const s=document.createElement('i');s.className=kelas;s.style.left=x+'px';s.style.top=y+'px';induk.append(s);s.animate([dari,ke],{duration:ms,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>s.remove()}
+// riak hanya untuk ketukan yang berhasil (bukan saat menggulir)
+addEventListener('click',e=>{const t=e.target.closest('button,.up,.aksi a,summary');if(!t||t.disabled||t.matches('.tengah')||tenang.matches||e.target.matches('input[type=file]'))return;
+const r=t.getBoundingClientRect(),x=e.clientX||r.left+r.width/2,y=e.clientY||r.top+r.height/2;
+const tebal=t.matches('.utama,[data-set],.up'),sedang=t.matches('#nav button,#bawah button,.stat button,.tab button');
+if(tebal||sedang)navigator.vibrate?.(tebal?18:8);
+efek('riak '+(tebal?'tebal':sedang?'sedang':'tipis'),x,y,t.closest('dialog')||document.body,{transform:'scale(.3)',opacity:1},{transform:`scale(${tebal?4.5:sedang?3:2})`,opacity:0},tebal?600:sedang?450:320)},true);
+// jejak tipis mengikuti kursor atau jari
+let lalu=0;addEventListener('pointermove',e=>{if(tenang.matches||e.timeStamp-lalu<40)return;lalu=e.timeStamp;
+efek('jejak',e.clientX,e.clientY,document.querySelector('dialog[open]')||document.body,{transform:'scale(1)',opacity:.5},{transform:'scale(.2)',opacity:0},350)},{passive:true});
 </script>
 <style>header b::after,body.admin header b::after{content:attr(data-sapa)}#galatNama{color:#b42318;margin:6px 0 0}.sapaan #pilih{display:none}#halo{margin-top:22px;font-size:20px;color:var(--acc);animation:naik .6s both}
 .riak{position:fixed;z-index:40;width:34px;height:34px;margin:-17px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 20%,#7a7bffaa 50%,transparent 70%)}</style>
@@ -401,4 +409,8 @@ new MutationObserver(peranUI).observe(document.body,{attributes:true,attributeFi
 #pava{display:grid;place-items:center;width:84px;height:84px;margin:auto;border-radius:50%;font:800 36px 'Exo 2',sans-serif;font-style:normal;color:#fff;background:linear-gradient(145deg,#8f90ff,#4b3fd6);box-shadow:0 6px 0 #372fa8,0 16px 24px #5b5ce666}#profil h2{margin:16px 0 4px}#pperan{display:inline-block;padding:2px 14px;border-radius:99px;background:#dfe1ff;color:#2a2a7c;font-weight:600}
 #profil button{display:block;width:100%;margin-top:10px;padding:13px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink)}#profil button.utama{border:0;color:#fff;background:linear-gradient(90deg,#1b1d52,#4b3fd6)}
 body.admin #pava{background:linear-gradient(145deg,#ffd36b,#e08a00);box-shadow:0 6px 0 #a86500,0 16px 24px #e08a0066}body.admin #pperan,body.admin #masuk{background:#ffe7b0;color:#6b4200}body.admin #bawah{border-top:3px solid #f0a020}</style>
+<style>.riak,.jejak{position:fixed;z-index:40;border-radius:50%;pointer-events:none;will-change:transform,opacity}
+.riak{width:34px;height:34px;margin:-17px;background:none}.riak.tipis{border:1px solid #7a7bff}.riak.sedang{border:2px solid #6c5cff;background:#7a7bff22}.riak.tebal{border:4px solid #5b5ce6;background:radial-gradient(circle,#fff,#8f90ff88 60%,transparent 72%)}
+.jejak{width:10px;height:10px;margin:-5px;background:#7a7bff}
+button,summary,.up,.aksi a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}</style>
 </body></html>
