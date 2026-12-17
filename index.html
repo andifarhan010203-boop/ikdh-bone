@@ -449,8 +449,13 @@ header img{cursor:pointer;animation:denyut 2.4s infinite}@keyframes denyut{70%{b
 $('pganti').insertAdjacentHTML('beforebegin','<button type="button" id="ptema"></button>');
 let tema='';try{tema=localStorage.getItem('tema')||''}catch(e){}
 const sistem=matchMedia('(prefers-color-scheme:dark)');
-function pasangTema(){const m=tema?tema=='malam':sistem.matches;document.documentElement.classList.toggle('malam',m);$('ptema').textContent=m?'☀️ Mode terang':'🌙 Mode malam';document.querySelector('meta[name=theme-color]')?.setAttribute('content',m?'#0c0e24':'#f3f4ff')}
-$('ptema').onclick=()=>{tema=document.documentElement.classList.contains('malam')?'terang':'malam';try{localStorage.setItem('tema',tema)}catch(e){}pasangTema()};
+function pasangTema(){const m=tema?tema=='malam':sistem.matches;document.documentElement.classList.toggle('malam',m);$('ptema').innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(m?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>':'<path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/>')+'</svg>';$('ptema').setAttribute('aria-label',m?'Ganti ke mode terang':'Ganti ke mode malam');document.querySelector('meta[name=theme-color]')?.setAttribute('content',m?'#0c0e24':'#f3f4ff')}
+document.querySelector('header').append($('ptema'));
+$('ptema').onclick=()=>{const b=$('ptema'),r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,jauh=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+const ganti=()=>{tema=document.documentElement.classList.contains('malam')?'terang':'malam';try{localStorage.setItem('tema',tema)}catch(e){}pasangTema()};
+navigator.vibrate?.(20);b.animate([{rotate:'-180deg',scale:.5},{rotate:'0deg',scale:1}],{duration:600,easing:'cubic-bezier(.2,.9,.3,1.5)'});
+if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches)return ganti();
+document.startViewTransition(ganti).ready.then(()=>document.documentElement.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${jauh}px at ${x}px ${y}px)`]},{duration:700,easing:'ease-in-out',pseudoElement:'::view-transition-new(root)'}))};
 sistem.addEventListener('change',pasangTema);pasangTema();
 </script>
 <style>
@@ -462,5 +467,27 @@ html.malam .ring{background:radial-gradient(#181b3d 56%,transparent 58%),conic-g
 html.malam :is(dialog#tentang,#profil,#kilas,dialog#tanya,dialog#lihat){background:#10122c;color:var(--ink)}
 html.malam .tag.Belum,html.malam .step button.now{color:#ffd27a}html.malam .step button.Berjalan.now{color:#aeb0ff}html.malam .step button.Selesai.now,html.malam .tag.Selesai{color:#5fe3ac}
 html.malam .step button.now{background:#282c5c;border-color:currentColor}
+</style>
+<div id="aurora" aria-hidden="true"><i></i><i></i><i></i><canvas id="langit"></canvas></div>
+<script>
+(()=>{const c=$('langit'),g=c.getContext('2d'),P=Array.from({length:45},()=>({x:Math.random(),y:Math.random(),r:Math.random(),v:.3+Math.random()}));let w,h,jari={x:-999,y:-999},lalu=0;
+const diam=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function ukur(){const d=Math.min(devicePixelRatio,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;g.setTransform(d,0,0,d,0,0)}ukur();addEventListener('resize',ukur);
+addEventListener('pointermove',e=>jari={x:e.clientX,y:e.clientY},{passive:true});addEventListener('pointerdown',e=>jari={x:e.clientX,y:e.clientY},{passive:true});
+function gambar(t){if(!diam)requestAnimationFrame(gambar);if(t-lalu<32&&!diam)return;lalu=t;g.clearRect(0,0,w,h);const malam=document.documentElement.classList.contains('malam');
+for(const p of P){let x=p.x*w+Math.sin(t/2000+p.y*9)*18,y=((p.y-t*p.v/(malam?200000:60000))%1+1)%1*h;const dx=x-jari.x,dy=y-jari.y,d=Math.hypot(dx,dy);if(d<90&&d>0){x+=dx/d*(90-d)*.5;y+=dy/d*(90-d)*.5}
+g.beginPath();if(malam){g.globalAlpha=.3+.7*Math.abs(Math.sin(t/900+p.x*30));g.fillStyle='#fff';g.arc(x,y,.5+p.r*1.6,0,7);g.fill()}else{g.globalAlpha=.35;g.strokeStyle=p.r>.5?'#5b5ce6':'#2bb8d9';g.lineWidth=1.5;g.arc(x,y,3+p.r*9,0,7);g.stroke()}}
+if(malam&&!diam){const s=(t%6000)/900;if(s<1){const x=w*(1.1-s),y=h*.08+s*h*.3,gr=g.createLinearGradient(x,y,x+80,y-30);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#fff0');g.globalAlpha=1-s;g.strokeStyle=gr;g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+80,y-30);g.stroke()}}
+g.globalAlpha=1}gambar(0)})();
+</script>
+<style>
+header #ptema{margin-left:auto;flex:none;width:46px;height:46px;border:0;border-radius:50%;display:grid;place-items:center;color:var(--acc);background:var(--card);box-shadow:0 8px 18px #5b5ce655}
+#aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}#aurora canvas{position:absolute;inset:0;width:100%;height:100%}
+#aurora i{position:absolute;width:75vmax;height:75vmax;border-radius:50%;will-change:transform;animation:arus 14s ease-in-out infinite alternate;background:radial-gradient(closest-side,#9d9dff99,transparent)}
+#aurora i:nth-child(1){top:-30vmax;left:-25vmax}#aurora i:nth-child(2){top:25%;right:-40vmax;background:radial-gradient(closest-side,#7fe3f088,transparent);animation-duration:19s;animation-delay:-6s}#aurora i:nth-child(3){bottom:-35vmax;left:-15vmax;background:radial-gradient(closest-side,#ffc9e688,transparent);animation-duration:23s;animation-delay:-11s}
+html.malam #aurora i{background:radial-gradient(closest-side,#5b3fd666,transparent)}html.malam #aurora i:nth-child(2){background:radial-gradient(closest-side,#0fa3a855,transparent)}html.malam #aurora i:nth-child(3){background:radial-gradient(closest-side,#2f6bff55,transparent)}
+@keyframes arus{to{transform:translate(22vw,14vh) scale(1.25)}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@media(prefers-reduced-motion:reduce){#aurora i{animation:none}}
 </style>
 </body></html>
