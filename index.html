@@ -76,6 +76,8 @@ dialog{max-width:94vw;max-height:92vh;padding:8px;border:1px solid var(--acc);bo
 .kartu button,.kartu input,#tanya button,#tanya input{display:block;width:100%;margin-top:10px;padding:13px;border-radius:16px;border:1px solid var(--line);background:#ffffff0d;color:var(--ink);text-align:center}
 .kartu button.utama,#tanya button.utama{border:0;background:linear-gradient(90deg,#4ff3ff,#4c8dff);color:#02162b;font-weight:600;box-shadow:0 0 22px #4ff3ff66}
 #galat{color:#ffd98a;margin-top:8px}#tanya{width:min(330px,92vw);padding:20px}#tanya p{color:var(--ink)}
+.aksi{display:flex;gap:6px;margin-top:8px}.aksi a{flex:1;text-align:center;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 4px;font-size:12px;background:#ffffff0d}
+.gal .up{display:none!important}.gal .foto{flex-wrap:wrap}.gal .foto img{width:110px;height:90px}
 </style></head><body><dialog id="lihat"><img alt="Foto kegiatan"><button type="button">Tutup</button></dialog><div id="gerbang" role="dialog" aria-modal="true" aria-label="Pilih cara masuk"><div class="kartu"><img id="glogo" alt="Logo IKDH Cabang Bone"><h2>IKDH Cabang Bone</h2><p>Timeline kegiatan 2026–2027</p>
 <div id="pilih"><button type="button" class="utama" id="anggota">Masuk sebagai Anggota</button><button type="button" id="jadi">🔒 Masuk sebagai Pengurus</button></div>
 <button type="button" id="pasang">📲 Pasang di layar utama</button><p id="cara" role="status"></p><form id="gform" hidden><input id="gpin" type="password" placeholder="PIN pengurus" aria-label="PIN pengurus" autocomplete="off"><p id="galat" role="alert"></p><button class="utama">Masuk</button><button type="button" id="balik">Kembali</button></form></div></div>
@@ -94,13 +96,13 @@ const S='Des Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov'.split(' '),M=S.map((s,
 const now=new Date(),cur=(now.getFullYear()-2026)*12+now.getMonth()-11;
 let view='timeline',month=null;
 const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const card=(t,div,a,b,st)=>`<article class="box ${st}"><small>${esc(a)}</small><h3>${esc(t)}</h3><small>${esc(b)}</small><div><span class="tag">${esc(div)}</span></div>${st?step(st,t)+foto(t):''}</article>`;
+const card=(t,div,a,b,st)=>`<article class="box ${st}"><small>${esc(a)}</small><h3>${esc(t)}</h3><small>${esc(b)}</small><div><span class="tag">${esc(div)}</span></div>${st?step(st,t)+foto(t)+aksi(t):''}</article>`;
 let divs=[...new Set([...A.map(r=>r[3]),...R.map(r=>r[1])].flatMap(s=>s.split(', ')))].filter(x=>x!='Semua divisi').sort();
 function opsi(){const p=$('d').value;$('d').innerHTML='<option value="">Semua divisi</option>'+divs.map(x=>`<option>${x}</option>`).join('');$('d').value=p}
 opsi();
 let st='';const ST=['Belum','Berjalan','Selesai'],IK=['○','◐','✓'];
 // TEMPEL URL WEB APP APPS SCRIPT DI ANTARA TANDA KUTIP
-const FOTO={};
+const FOTO={},TGL={};
 const API_URL='https://script.google.com/macros/s/AKfycbwzIkEZWT00AV3QIEwInguVrrTk8ipqitFHmvxDQEZA4KcqJNGmpUMlU1TBru3orbcg/exec';
 let coba={},pin='';try{coba=JSON.parse(localStorage.getItem('status'))||{}}catch(e){}
 function step(s,k){return `<div class="step">${ST.map((n,i)=>`<button class="step ${n} ${s==n?'now':''}" style="display:block;margin:0" data-set="${n}" data-k="${esc(k)}" aria-pressed="${s==n}">${IK[i]} ${n}</button>`).join('')}</div>`}
@@ -118,11 +120,11 @@ function draw(){
  stat();
  const q=$('q').value.toLowerCase(),d=$('d').value;
  const ok=(r,div)=>r.join(' ').toLowerCase().includes(q)&&(!d||div.includes(d)||div=='Semua divisi');
- $('nav').innerHTML=[['timeline','Timeline'],['rutin','Rutin & insidental'],['progres','Progres']].map(([k,n])=>`<button data-v="${k}" aria-pressed="${view==k}">${n}</button>`).join('');
+ $('nav').innerHTML=[['timeline','Timeline'],['rutin','Rutin & insidental'],['progres','Progres'],['galeri','Galeri']].map(([k,n])=>`<button data-v="${k}" aria-pressed="${view==k}">${n}</button>`).join('');
  const max=Math.max(1,...M.map(m=>A.filter(r=>r[0]==m).length));
  $('tide').innerHTML=M.map((m,i)=>{const n=A.filter(r=>r[0]==m).length;return `<button data-m="${i}" class="${(month??cur)==i?'on':''}" aria-label="${m}, ${n} kegiatan" aria-pressed="${month==i}">${n}<i style="height:${n/max*60+3}%"></i>${S[i]}</button>`}).join('');
- $('tools').hidden=view=='progres';let h='';
- if(view=='timeline'){
+ $('tools').hidden=view=='progres'||view=='galeri';let h='';
+ if(view=='galeri'){h=galeri()}else if(view=='timeline'){
   if(month!=null)h=`<nav><button data-m="all">Tampilkan semua bulan</button></nav>`;
   M.forEach((m,i)=>{if(month!=null&&month!=i)return;const x=A.filter(r=>r[0]==m&&ok(r,r[3])&&(!st||r[5]==st));if(x.length)h+=`<section class="month"><h2>${m}${i==cur?' <span class="tag">Bulan ini</span>':''}</h2><div class="list">${x.map(r=>card(r[2],r[3],r[1],r[4],r[5])).join('')}</div></section>`});
  }else if(view=='rutin'){h=R.filter(r=>ok(r,r[1])).map(r=>card(r[0],r[1],r[2],r[3],'')).join('');if(h)h=`<div class="list">${h}</div>`}
@@ -143,7 +145,7 @@ function baris(t,awal,n){if(t.cols[0].label.trim()!=awal)throw 0;return t.rows.m
 const d=String(c.v).match(/^Date\((\d+),(\d+)/);return d?S[(+d[2]+1)%12]+' '+d[1]:String(c.v).trim()})).filter(r=>r[0])}
 async function muat(){if(!SHEET_ID)return;try{const[a,r]=await Promise.all([ambil('Timeline'),ambil('Rutin & Insidental')]);
 const x=baris(a,'Bulan',6),y=baris(r,'Kegiatan',4);x.forEach(v=>v[5]=['Berjalan','Selesai'].find(s=>s.toLowerCase()==v[5].toLowerCase())||'Belum');
-A.splice(0,A.length,...x);R.splice(0,R.length,...y);divs=[...new Set([...A.map(v=>v[3]),...R.map(v=>v[1])].flatMap(s=>s.split(', ')))].filter(v=>v&&v!='Semua divisi').map(esc).sort();opsi();info();draw()}
+if(a.cols[6]&&a.cols[6].label.trim()=='Tanggal')a.rows.forEach(w=>{const k=w.c[2],t=w.c[6],m=t&&String(t.v).match(/^Date\((\d+),(\d+),(\d+)/);if(k&&m)TGL[String(k.v).trim()]=[+m[1],+m[2],+m[3]]});A.splice(0,A.length,...x);R.splice(0,R.length,...y);divs=[...new Set([...A.map(v=>v[3]),...R.map(v=>v[1])].flatMap(s=>s.split(', ')))].filter(v=>v&&v!='Semua divisi').map(esc).sort();opsi();info();draw()}
 catch(e){$('next').insertAdjacentHTML('beforebegin','<p>Data Google Sheets belum bisa dimuat, jadi yang tampil adalah data awal. Periksa ID, akses berbagi, dan nama tab.</p>')}}
 function foto(k){return `<div class="foto">${(FOTO[k]||[]).map(u=>`<span class="f"><button data-hapus="${esc(u)}" data-k="${esc(k)}" aria-label="Hapus foto">×</button>`+(u.startsWith('data:')?`<img src="${u}" alt="Foto ${esc(k)}">`:`<a href="https://drive.google.com/file/d/${encodeURIComponent(u)}/view" target="_blank" rel="noopener"><img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(u)}&sz=w300" alt="Foto ${esc(k)}" loading="lazy"></a>`)+'</span>').join('')}</div><label class="up">📷 Tambah foto<input type="file" accept="image/*" data-foto="${esc(k)}"></label>`}
 function kecil(file){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);ok(c.toDataURL('image/jpeg',.75))};i.onerror=no;i.src=URL.createObjectURL(file)})}
@@ -162,6 +164,14 @@ catch(x){kabar('Gagal menghapus. Periksa koneksi dan URL Apps Script.');return d
 FOTO[k]=FOTO[k].filter(u=>u!==hapus);draw()});
 function tanya(pesan,isi,batal=true){return new Promise(ok=>{const d=$('tanya'),i=$('tisi');$('tpesan').textContent=pesan;i.hidden=!isi;i.value='';$('tbatal').hidden=!batal;d.returnValue='';d.onclose=()=>ok(d.returnValue=='ya'?(isi?i.value:true):false);d.showModal();if(isi)i.focus()})}
 function kabar(pesan){tanya(pesan,false,false)}
+function aksi(k){const r=A.find(x=>x[2]==k);if(!r)return '';
+const[b,th]=r[0].split(' '),pasti=TGL[k];
+const d=pasti?new Date(Date.UTC(...pasti)):new Date(Date.UTC(+th,['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'].indexOf(b),((+(r[1].match(/\d/)||[1])[0])-1)*7+1));
+const f=x=>x.toISOString().slice(0,10).replace(/-/g,''),kapan=pasti?d.toLocaleDateString('id-ID',{dateStyle:'long',timeZone:'UTC'}):r[1]+', '+r[0];
+const kal='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('IKDH: '+k)+'&dates='+f(d)+'/'+f(new Date(+d+864e5))+'&details='+encodeURIComponent((pasti?'':'Tanggal perkiraan, jadwal: '+kapan+'. ')+r[4]+' ('+r[3]+')');
+const wa='https://wa.me/?text='+encodeURIComponent('*'+k+'*\n'+kapan+'\nDivisi: '+r[3]+'\nStatus: '+r[5]+'\n'+location.href.split(/[?#]/)[0]);
+return `<div class="aksi"><a href="${kal}" target="_blank" rel="noopener">🔔 Ingatkan saya</a><a href="${wa}" target="_blank" rel="noopener">💬 Bagikan WA</a></div>`}
+function galeri(){const x=A.filter(r=>(FOTO[r[2]]||[]).length);return x.length?'<div class="list gal">'+x.map(r=>`<section class="box"><small>${esc(r[0])}</small><h3>${esc(r[2])}</h3>${foto(r[2])}</section>`).join('')+'</div>':'<p class="box">Belum ada foto kegiatan. Foto yang diunggah pengurus akan tampil di sini.</p>'}
 async function muatFoto(){if(!SHEET_ID)return;try{baris(await ambil('Foto'),'Kegiatan',2).forEach(([k,id])=>(FOTO[k]=FOTO[k]||[]).push(id));draw()}catch(e){}}
 async function masukPengurus(p){
 if(API_URL){try{const j=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({pin:p,cek:true})})).json();if(!j.ok)return j.pesan}catch(e){return 'Tidak bisa memeriksa PIN. Periksa koneksi.'}}
