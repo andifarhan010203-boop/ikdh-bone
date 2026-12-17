@@ -335,10 +335,17 @@ const tg=document.querySelector('#bawah .tengah'),gel=$('gel');let timer,ditahan
 function ledak(){const r=tg.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;navigator.vibrate?.(25);
 for(let i=0;i<17;i++){const s=document.createElement('i');s.className=i?'percik':'cincin';s.style.left=x+'px';s.style.top=y+'px';document.body.append(s);const a=i/16*6.28;
 s.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:i?`translate(${Math.cos(a)*100}px,${Math.sin(a)*100}px) scale(0)`:'translate(-50%,-50%) scale(5)',opacity:0}],{duration:650,easing:'ease-out'}).onfinish=()=>s.remove()}}
+// tombol tengah: ketuk = buka; tahan, geser ke pilihan, lepas
 const tutupGel=()=>{gel.hidden=true;tg.classList.remove('buka')};
-tg.addEventListener('pointerdown',()=>{ditahan=false;tg.classList.add('isi');timer=setTimeout(()=>{ditahan=true;tg.classList.remove('isi');tg.classList.add('buka');ledak();
-gel.innerHTML=[['🏛️','Pusat'],['📍','Cabang Bone'],['👥','Pengurus']].map((m,i)=>`<button type="button" data-k="${m[1]}" style="--x:${(i-1)*108}px;--y:${i==1?-165:-115}px;animation-delay:${i*.07}s"><span>${m[0]}</span>${m[1]}</button>`).join('');gel.hidden=false},450)});
-['pointerup','pointerleave','pointercancel'].forEach(n=>tg.addEventListener(n,()=>{clearTimeout(timer);tg.classList.remove('isi')}));
+let pilihan=null;
+function sorot(e){let dekat=null,min=72;gel.querySelectorAll('button').forEach(b=>{const r=b.getBoundingClientRect(),d=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);if(d<min){min=d;dekat=b}});
+if(dekat!==pilihan){pilihan?.classList.remove('kena');dekat?.classList.add('kena');pilihan=dekat;if(dekat)navigator.vibrate?.(12)}
+$('petunjuk').textContent=dekat?'Lepas untuk membuka '+dekat.dataset.k:'Geser ke salah satu pilihan'}
+tg.addEventListener('pointerdown',e=>{ditahan=false;pilihan=null;tg.setPointerCapture(e.pointerId);tg.classList.add('isi');timer=setTimeout(()=>{ditahan=true;tg.classList.remove('isi');tg.classList.add('buka');ledak();
+gel.innerHTML='<p id="petunjuk">Geser ke salah satu pilihan</p>'+[['🏛️','Pusat'],['📍','Cabang Bone'],['👥','Pengurus']].map((m,i)=>`<button type="button" data-k="${m[1]}" style="--x:${(i-1)*108}px;--y:${i==1?-165:-105}px;animation-delay:${i*.06}s"><span>${m[0]}</span>${m[1]}</button>`).join('');gel.hidden=false},350)});
+tg.addEventListener('pointermove',e=>{if(ditahan&&!gel.hidden)sorot(e)});
+tg.addEventListener('pointerup',()=>{clearTimeout(timer);tg.classList.remove('isi');if(ditahan&&pilihan){const k=pilihan.dataset.k;pilihan=null;tutupGel();tentang(k)}});
+tg.addEventListener('pointercancel',()=>{clearTimeout(timer);tg.classList.remove('isi')});
 tg.addEventListener('contextmenu',e=>e.preventDefault());
 tg.addEventListener('click',e=>{e.stopPropagation();if(ditahan){ditahan=false;return}tutupGel();ledak();setTimeout(()=>tentang(),250)});
 gel.onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;tutupGel();if(k)tentang(k)};
@@ -413,4 +420,29 @@ body.admin #pava{background:linear-gradient(145deg,#ffd36b,#e08a00);box-shadow:0
 .riak{width:34px;height:34px;margin:-17px;background:none}.riak.tipis{border:1px solid #7a7bff}.riak.sedang{border:2px solid #6c5cff;background:#7a7bff22}.riak.tebal{border:4px solid #5b5ce6;background:radial-gradient(circle,#fff,#8f90ff88 60%,transparent 72%)}
 .jejak{width:10px;height:10px;margin:-5px;background:#7a7bff}
 button,summary,.up,.aksi a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}</style>
+<script>
+let foto0='';try{foto0=localStorage.getItem('fotoProfil')||''}catch(e){}
+$('pnama').insertAdjacentHTML('beforebegin','<label class="gfoto">📷 Ganti foto<input type="file" accept="image/*" id="pfile"></label>');
+function avatar(){const a=$('pava');if(foto0){a.textContent='';a.style.backgroundImage=`url(${foto0})`}else{a.style.backgroundImage='';a.textContent=(namaku||'?')[0].toUpperCase()}
+const ikonP=document.querySelector('[data-go=akun] span');if(foto0)ikonP.innerHTML=`<img class="mini" alt="" src="${foto0}">`}
+new MutationObserver(avatar).observe($('profil'),{attributes:true});avatar();
+$('pfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(i.width,i.height);c.width=c.height=200;c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,200,200);URL.revokeObjectURL(i.src);foto0=c.toDataURL('image/jpeg',.8);try{localStorage.setItem('fotoProfil',foto0)}catch(x){}avatar()};i.onerror=()=>kabar('Foto tidak bisa dibaca. Coba foto lain.');i.src=URL.createObjectURL(f)};
+// logo atas: kartu "Sekilas hari ini"
+document.body.insertAdjacentHTML('beforeend','<dialog id="kilas" aria-label="Sekilas hari ini"><div id="kisik"></div><form method="dialog"><button class="utama">Tutup</button></form></dialog>');
+const logo=document.querySelector('header img');logo.tabIndex=0;logo.setAttribute('role','button');logo.setAttribute('aria-label','Sekilas hari ini');
+const SEMANGAT=['Satu langkah kecil hari ini tetap langkah maju.','Kerja bersama membuat yang berat terasa ringan.','Rapikan niat, lalu mulai bergerak.','Kabari timmu, jangan memikul sendirian.','Istiqamah lebih berarti daripada sekali ramai.'];
+function kilas(){const n=new Date(),bln=(n.getFullYear()-2026)*12+n.getMonth()-11,label='Des Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov'.split(' ')[bln]+' '+(bln?2027:2026),ag=A.filter(r=>r[0]==label),sisa=Math.ceil((new Date('2027-01-23T00:00:00+08:00')-n)/864e5);
+let hijri='';try{hijri=n.toLocaleDateString('id-ID-u-ca-islamic-umalqura',{dateStyle:'long'})}catch(e){}
+$('kisik').innerHTML=`<p class="tgl">${n.toLocaleDateString('id-ID',{dateStyle:'full'})}</p><h2>Sekilas hari ini</h2><p>${hijri}</p><div class="dua"><div><b>${ag.length}</b>agenda bulan ini</div><div><b>${ag.filter(r=>r[5]=='Selesai').length}</b>sudah selesai</div>${sisa>0?`<div class="lebar"><b>${sisa}</b>hari lagi menuju IKDH Camp</div>`:''}</div>${ag.length?'<ul>'+ag.map(r=>`<li>${esc(r[2])}</li>`).join('')+'</ul>':''}<blockquote>${SEMANGAT[n.getDate()%SEMANGAT.length]}</blockquote>`;
+$('kilas').showModal()}
+logo.onclick=kilas;logo.onkeydown=e=>{if(e.key=='Enter')kilas()};
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<style>body,button,input,select,dialog{font-family:'Plus Jakarta Sans',sans-serif}h1,h2,h3,h4,b,header b::after,.judul,.angka b,.stat button b,.total b,#pava{font-family:'Outfit',sans-serif!important;letter-spacing:-.01em}
+#petunjuk{position:absolute;left:0;right:0;bottom:250px;text-align:center;color:#fff;font-weight:600}#gel button{transition:transform .25s cubic-bezier(.2,.9,.3,1.6),background .2s}#gel button.kena{transform:scale(1.28);color:#fff;background:radial-gradient(circle at 30% 25%,#a9aaff,#4b3fd6);box-shadow:0 0 0 8px #fff3,0 0 40px #a9aaff}
+#pava{background-size:cover;background-position:center}.gfoto{display:inline-block;margin-top:12px;color:var(--acc);font-size:13px;cursor:pointer}.gfoto input{position:absolute;opacity:0;width:1px;height:1px}.mini{width:23px;height:23px;border-radius:50%}
+header img{cursor:pointer;animation:denyut 2.4s infinite}@keyframes denyut{70%{box-shadow:0 0 0 12px #5b5ce600}0%{box-shadow:0 0 0 0 #5b5ce677}}
+#kilas{width:min(360px,92vw);max-height:88vh;padding:22px;border:0;border-radius:30px;background:linear-gradient(160deg,#fff,#e9ebff);color:var(--ink);text-align:center}#kilas[open]{animation:naik .5s}#kilas::backdrop{background:#14143caa;backdrop-filter:blur(6px)}#kilas h2{margin:2px 0}.tgl{font-size:13px}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.dua div{padding:12px;border-radius:18px;background:#fff;box-shadow:0 4px 0 #dcdef8;font-size:12px}.dua b{display:block;font-size:28px;color:var(--acc)}.dua .lebar{grid-column:1/-1}#kilas ul{text-align:left;font-size:13px}#kilas blockquote{margin:12px 0;padding:14px;border-radius:18px;color:#fff;background:linear-gradient(120deg,#2a2a7c,#6c6ced)}
+#kilas button{width:100%;padding:13px;border:0;border-radius:99px;color:#fff;background:linear-gradient(90deg,#1b1d52,#4b3fd6)}</style>
 </body></html>
