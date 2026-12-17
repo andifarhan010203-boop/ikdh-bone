@@ -138,6 +138,10 @@ nav button[data-m],#nav+*{}
 .kartu button.utama,#tanya button.utama{background:linear-gradient(90deg,#1b1d52,#4b3fd6);box-shadow:0 5px 0 #14143c,0 16px 28px #5b5ce655}
 .sandi{position:relative;margin-top:10px}.sandi input{margin:0!important;padding-right:56px!important;padding-left:56px!important}
 .sandi .intip{position:absolute;right:8px;top:50%;translate:0 -50%;width:42px!important;margin:0!important;padding:8px!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--acc);display:grid;place-items:center}
+#tentang{width:min(380px,92vw);max-height:88vh;padding:22px;border:0;border-radius:30px;background:linear-gradient(160deg,#fff,#e9ebff);color:var(--ink);text-align:center;box-shadow:0 30px 60px #2a2a7c66}#tentang[open]{animation:naik .6s cubic-bezier(.2,.9,.3,1.3)}#tentang::backdrop{background:#14143caa;backdrop-filter:blur(6px)}
+#tentang img{width:130px;animation:putar 6s ease-in-out infinite;filter:drop-shadow(0 14px 16px #5b5ce677)}#tentang h2{margin:14px 0 2px}#tentang section{margin-top:12px;padding:14px;border-radius:18px;background:#fff;box-shadow:0 4px 0 #dcdef8,0 10px 18px #5b5ce622}#tentang h3{margin:0 0 6px;color:var(--acc)}#tentang ul{margin:0;padding-left:18px;text-align:left}
+.tutupT{width:100%;margin-top:16px;padding:13px;border:0;border-radius:99px;color:#fff;background:linear-gradient(90deg,#1b1d52,#4b3fd6)}
+@keyframes naik{from{opacity:0;transform:perspective(700px) rotateX(25deg) translateY(80px)}}
 @keyframes ayun{50%{translate:0 -8px}}@keyframes putar{0%,100%{transform:rotateY(-18deg) rotateX(6deg)}50%{transform:rotateY(18deg) rotateX(-4deg) translateY(-10px)}}@keyframes muncul{from{rotate:-180deg;scale:.4}}
 @media(prefers-reduced-motion:reduce){.dalam{transform:none;opacity:1}}
 </style></head><body><dialog id="lihat"><img alt="Foto kegiatan"><button type="button">Tutup</button></dialog><div id="gerbang" role="dialog" aria-modal="true" aria-label="Pilih cara masuk"><div class="kartu"><div class="pentas"><i></i><i></i><i></i><i></i><img id="glogo" alt="Logo IKDH Cabang Bone"></div><h2>IKDH Cabang Bone</h2><p>Timeline kegiatan 2026–2027</p>
@@ -284,9 +288,9 @@ galeri:svg(kotak(5,8,38,32,8,'biru')+'<rect x="10" y="13" width="28" height="22"
 nama={timeline:'Timeline',rutin:'Rutin',progres:'Progres',galeri:'Galeri'};
 function hias(){$('nav').querySelectorAll('button').forEach(b=>{if(!b.querySelector('span'))b.innerHTML=`<span aria-hidden="true">${ikon[b.dataset.v]}</span>${nama[b.dataset.v]}`})}
 new MutationObserver(hias).observe($('nav'),{childList:true});hias();
-document.body.insertAdjacentHTML('beforeend','<div id="bawah"><button data-go="atas"><span>🏠</span>Beranda</button><button data-go="cari"><span>🔍</span>Cari</button><button class="tengah" data-go="timeline" aria-label="Timeline"><img alt=""></button><button data-go="galeri"><span>🖼️</span>Galeri</button><button data-go="akun"><span>👤</span>Pengurus</button></div>');
+document.body.insertAdjacentHTML('beforeend','<div id="bawah"><button data-go="atas"><span>🏠</span>Beranda</button><button data-go="cari"><span>🔍</span>Cari</button><button class="tengah" data-go="tentang" aria-label="Tentang IKDH"><img alt=""></button><button data-go="galeri"><span>🖼️</span>Galeri</button><button data-go="akun"><span>👤</span>Pengurus</button></div>');
 document.querySelector('#bawah img').src=document.querySelector('header img').src;
-$('bawah').onclick=e=>{const g=e.target.closest('[data-go]')?.dataset.go;if(!g)return;if(g=='atas')return scrollTo({top:0,behavior:'smooth'});if(g=='akun')return $('masuk').click();
+$('bawah').onclick=e=>{const g=e.target.closest('[data-go]')?.dataset.go;if(!g)return;if(g=='tentang')return tentang();if(g=='atas')return scrollTo({top:0,behavior:'smooth'});if(g=='akun')return $('masuk').click();
 view=g=='galeri'?'galeri':'timeline';draw();$(g=='cari'?'q':'out').scrollIntoView({behavior:'smooth',block:'center'});if(g=='cari')$('q').focus({preventScroll:true})};
 const tirai=()=>$('bawah').hidden=!$('gerbang').hidden;new MutationObserver(tirai).observe($('gerbang'),{attributes:true});tirai();
 </script><script>
@@ -304,4 +308,57 @@ const amati=()=>document.querySelectorAll('article:not([data-d]),.next:not([data
 amati();new MutationObserver(amati).observe($('out'),{childList:true});
 addEventListener('pointermove',e=>{const c=e.target.closest('article,.stat,.next');document.querySelectorAll('.miring').forEach(x=>{if(x!=c){x.style.transform='';x.classList.remove('miring')}});if(!c)return;const r=c.getBoundingClientRect();c.classList.add('miring');c.style.transform=`perspective(700px) rotateY(${((e.clientX-r.left)/r.width-.5)*8}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*8}deg) translateY(-4px)`});
 addEventListener('pointerup',()=>document.querySelectorAll('.miring').forEach(x=>{x.style.transform='';x.classList.remove('miring')}));
-</script></body></html>
+</script><script>
+const DIV=[
+['🕌','Keagamaan & Pembinaan SDM','Angga Saputra',['Qahar','Nuraisyah','Jurfayani'],'Membina keimanan, ibadah, akhlak, dan kualitas diri anggota.',['Pengajian rutin · 2x sebulan','Pelatihan karya tulis ilmiah · 8 pertemuan','Lingkar Sore IKDH · 1x sebulan','Tur Masjid Ramadhan']],
+['🤝','Humas & Acara','Muh Alif',['Ahmad Fauzan','Reza Aditya','Arnasari'],'Menjaga komunikasi dengan Pusat, senior, dan alumni serta menyiapkan acara.',['IKDH Camp tahunan','Silaturahmi senior/instansi','Buka puasa bersama','Kebersamaan/Haflah · 1x sebulan']],
+['📸','Publikasi','Asmarani',['Satriani','St Aisyah Mutmainnah','Mukrima Risky Amalia'],'Dokumentasi, desain, dan media sosial resmi IKDH Bone.',['Dokumentasi seluruh kegiatan','Kalender konten · 1x per pekan','Seri profil anggota/alumni','Arsip digital bersama']],
+['🌷','Kemuslimahan','Lita Nur Aini',['Raihana','Nur Aulia'],'Membina anggota muslimah dan menyalurkan aspirasinya ke BPH.',['Kajian keputrian · 3x kepengurusan','Kebersamaan muslimah']]];
+const TUJUAN=[['🤲','Kekeluargaan','Mempererat kekeluargaan dan kebersamaan dalam membina persatuan.'],['🛡️','Garda pondok','Membela serta menjaga kelangsungan pendidikan Pondok Pesantren Darul Huffadh.'],['🌱','Budi & cerdas','Mempertinggi budi pekerti dan kecerdasan anggota untuk mengabdi pada umat dan bangsa.'],['📖','Cita pendiri','Turut mewujudkan cita-cita Ust. Lanre Said: menuju pulau idaman Al-Qur’an dan Hadits Shahih.']];
+const BIDANG=[['📚','Pendidikan & Dakwah','Membantu program pondok dan mengadakan kegiatan yang mendidik anggota.'],['🫂','Sosial','Berperan dalam membangun masyarakat Indonesia.'],['💼','Ekonomi','Usaha perdagangan, jasa, industri, dan forum pengusaha IKDH.'],['📡','Informasi & Publikasi','Pusat informasi, media publikasi, dan pusat data IKDH.'],['🌸','Keputrian','Bidang kegiatan khusus anggota perempuan.']];
+document.body.insertAdjacentHTML('beforeend','<dialog id="tentang" aria-label="Tentang IKDH"><div class="kep"><button type="button" class="x" aria-label="Tutup">✕</button><img alt="Logo IKDH"><h2>Ikatan Keluarga Darul Huffadh</h2><div class="tab"></div></div><div id="isiT"></div></dialog><div id="gel" hidden></div>');
+const T=$('tentang'),angka=(n,l)=>`<div class="angka"><b data-n="${n}">0</b>${l}</div>`,pilih=(d,id)=>`<div class="kisi">${d.map((x,i)=>`<button type="button" data-p="${id}" data-i="${i}"><span>${x[0]}</span>${x[1]}</button>`).join('')}</div><p class="jelas" id="${id}">Ketuk salah satu untuk melihat penjelasan.</p>`;
+const HAL={
+Pusat:()=>`<p>Organisasi keluarga dan alumni Pondok Pesantren Darul Huffadh. Berasaskan Islam, bersifat kekeluargaan, dan tidak berafiliasi dengan ormas atau partai politik.</p><div class="tiga">${angka(2005,'berdiri')}${angka(4,'tujuan')}${angka(5,'bidang')}</div>
+<h3>Jejak</h3><ol><li><b>5 Agustus 2005</b> IKDH didirikan di Tuju-Tuju</li><li><b>6 Juli 2024</b> Mubes IV mengesahkan AD/ART</li></ol><h3>Tujuan</h3>${pilih(TUJUAN,'tj')}<h3>Bidang kegiatan</h3>${pilih(BIDANG,'bd')}<p class="ket2">📍 Pimpinan Pusat: Pondok Pesantren Darul Huffadh, Tuju-Tuju, Kajuara, Bone.</p>`,
+'Cabang Bone':()=>`<p>IKDH Cabang Bone adalah wadah anggota di wilayah Bone, di bawah pembinaan Pimpinan Pusat.</p><div class="pohon"><div>Pimpinan Pusat IKDH</div><i>▼</i><div>IKDH Cabang Bone</div><i>▼</i><div>Anggota</div></div>
+<div class="tiga">${angka(A.length,'agenda')}${angka(R.length,'rutin & insidental')}${angka(4,'divisi')}</div>
+<h3>Ketentuan cabang</h3><ul><li>Dibentuk dengan minimal 9 anggota dan persetujuan Pusat</li><li>Punya 5 suara dalam Musyawarah Besar</li><li>Melaporkan rencana kegiatan setiap tahun kerja</li><li>Musyawarah Cabang tiap 2 tahun</li></ul><h3>Tonggak</h3><ol><li><b>2026</b> Musyawarah Cabang I IKDH Bone</li></ol>`,
+Pengurus:()=>DIV.map(d=>`<details name="dv"><summary><span>${d[0]}</span>${d[1]}</summary><p>${d[4]}</p><div class="org utama2"><i>${d[2][0]}</i><b>${d[2]}</b><small>Koordinator</small></div><div class="kisi">${d[3].map(n=>`<div class="org"><i>${n[0]}</i><b>${n}</b><small>Anggota</small></div>`).join('')}</div><h4>Program kerja</h4><ul>${d[5].map(p=>`<li>${p}</li>`).join('')}</ul></details>`).join('')};
+function tentang(k='Pusat'){T.querySelector('img').src=document.querySelector('header img').src;
+T.querySelector('.tab').innerHTML=Object.keys(HAL).map(n=>`<button type="button" data-t="${n}" aria-pressed="${n==k}">${n}</button>`).join('');
+$('isiT').innerHTML=HAL[k]();$('isiT').style.animation='none';$('isiT').offsetWidth;$('isiT').style.animation='';if(!T.open)T.showModal();T.scrollTop=0;
+T.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n,t0=performance.now();(function f(t){const p=Math.min(1,Math.max(0,t-t0)/900);el.textContent=Math.round((n>2000?1990+(n-1990)*p:n*p));if(p<1)requestAnimationFrame(f)})(t0)})}
+T.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.className=='x')T.close();else if(b.dataset.t)tentang(b.dataset.t);else if(b.dataset.p){const d=(b.dataset.p=='tj'?TUJUAN:BIDANG)[b.dataset.i],o=$(b.dataset.p);b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x==b));o.textContent=d[2];o.animate([{opacity:0,transform:'rotateX(80deg)'},{opacity:1,transform:'none'}],350)}});
+// efek tombol tengah: ketuk = ledakan, tahan = menu gelembung
+const tg=document.querySelector('#bawah .tengah'),gel=$('gel');let timer,ditahan=false;
+function ledak(){const r=tg.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;navigator.vibrate?.(25);
+for(let i=0;i<17;i++){const s=document.createElement('i');s.className=i?'percik':'cincin';s.style.left=x+'px';s.style.top=y+'px';document.body.append(s);const a=i/16*6.28;
+s.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:i?`translate(${Math.cos(a)*100}px,${Math.sin(a)*100}px) scale(0)`:'translate(-50%,-50%) scale(5)',opacity:0}],{duration:650,easing:'ease-out'}).onfinish=()=>s.remove()}}
+const tutupGel=()=>{gel.hidden=true;tg.classList.remove('buka')};
+tg.addEventListener('pointerdown',()=>{ditahan=false;tg.classList.add('isi');timer=setTimeout(()=>{ditahan=true;tg.classList.remove('isi');tg.classList.add('buka');ledak();
+gel.innerHTML=[['🏛️','Pusat'],['📍','Cabang Bone'],['👥','Pengurus']].map((m,i)=>`<button type="button" data-k="${m[1]}" style="--x:${(i-1)*108}px;--y:${i==1?-165:-115}px;animation-delay:${i*.07}s"><span>${m[0]}</span>${m[1]}</button>`).join('');gel.hidden=false},450)});
+['pointerup','pointerleave','pointercancel'].forEach(n=>tg.addEventListener(n,()=>{clearTimeout(timer);tg.classList.remove('isi')}));
+tg.addEventListener('contextmenu',e=>e.preventDefault());
+tg.addEventListener('click',e=>{e.stopPropagation();if(ditahan){ditahan=false;return}tutupGel();ledak();setTimeout(()=>tentang(),250)});
+gel.onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;tutupGel();if(k)tentang(k)};
+</script>
+<style>
+#tentang{width:min(480px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;padding:0 0 30px;border-radius:0;text-align:left;overflow-x:hidden}
+.kep{position:relative;text-align:center;padding:22px 14px 14px;color:#fff;background:linear-gradient(150deg,#1b1d52,#4b3fd6 70%,#8f7bff);border-radius:0 0 34px 34px}.kep h2{font-size:20px}#tentang .kep img{width:104px}
+.x{position:absolute;right:12px;top:12px;width:38px;height:38px;border:0;border-radius:50%;background:#fff;color:#1b1d52}
+.tab{display:flex;gap:6px;margin-top:12px;justify-content:center}.tab button{border:0;border-radius:99px;padding:9px 14px;background:#ffffff26;color:#fff}.tab [aria-pressed=true]{background:#fff;color:#2a2a7c;font-weight:600}
+#isiT{padding:16px;animation:naik .5s both}#isiT h3{margin:20px 0 8px;color:var(--acc)}
+.tiga{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.angka,.org,.pohon div,#isiT details,.kisi button,.jelas,#isiT ol li{background:#fff;border:0;border-radius:18px;box-shadow:0 4px 0 #dcdef8,0 10px 18px #5b5ce622;color:var(--ink)}
+.angka{text-align:center;padding:12px 4px;font-size:11px}.angka b{display:block;font-size:24px;color:var(--acc)}
+.kisi{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kisi button{padding:14px 6px;font-size:13px}.kisi button span{display:block;font-size:28px;animation:ayun 3s infinite}.kisi button.on{background:linear-gradient(145deg,#7a7bff,#4b3fd6);color:#fff}.jelas{padding:14px;margin-top:12px}
+#isiT ol{list-style:none;padding:0 0 0 16px;border-left:3px solid var(--acc)}#isiT ol li{padding:10px 14px;margin-bottom:10px}#isiT ol b{display:block;color:var(--acc)}
+.pohon{text-align:center;margin:14px 0}.pohon div{padding:12px;font-weight:600}.pohon i{display:block;color:var(--acc);font-style:normal;margin:6px 0;animation:ayun 1.5s infinite}
+#isiT details{padding:14px;margin-bottom:12px}#isiT summary{cursor:pointer;font-weight:600}#isiT summary span{font-size:24px;margin-right:10px}#isiT details[open]>*:not(summary){animation:naik .5s both}
+.org{text-align:center;padding:10px;font-size:13px}.org i{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 4px;border-radius:50%;font-style:normal;color:#fff;background:linear-gradient(145deg,#8f90ff,#4b3fd6)}.org b,.org small{display:block}.utama2{margin-bottom:10px}
+#bawah .tengah{touch-action:none;user-select:none;-webkit-touch-callout:none}#bawah .tengah img{pointer-events:none;transition:rotate .6s,scale .4s}#bawah .tengah.isi img{rotate:360deg;scale:1.25;transition-duration:.45s}#bawah .tengah.isi{box-shadow:0 0 0 12px #5b5ce655,0 0 40px #8f7bff}#bawah .tengah.buka img{rotate:45deg}
+#gel{position:fixed;inset:0;z-index:4;background:#14143c99;backdrop-filter:blur(5px)}#gel button{position:absolute;left:calc(50% - 46px);bottom:40px;width:92px;height:92px;border:0;border-radius:50%;translate:var(--x) var(--y);font-size:11px;font-weight:600;color:#1b1d52;background:radial-gradient(circle at 30% 25%,#fff,#c9caff);box-shadow:0 6px 0 #5b5ce6,0 18px 30px #0006;animation:pop .45s cubic-bezier(.2,.9,.3,1.6) both}#gel span{display:block;font-size:30px}
+@keyframes pop{from{translate:0 0;scale:.2;opacity:0}}
+.percik,.cincin{position:fixed;z-index:30;pointer-events:none;width:12px;height:12px;border-radius:50%;background:radial-gradient(#fff,#6c5cff)}.cincin{width:66px;height:66px;background:none;border:3px solid #7a7bff}
+</style>
+</body></html>
