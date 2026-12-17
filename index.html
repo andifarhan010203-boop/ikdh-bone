@@ -503,7 +503,7 @@ data.forEach(t=>{const b=t.tgl.slice(0,7);bln[b]=bln[b]||{Masuk:0,Keluar:0};bln[
 $('kisi').innerHTML=`<div class="saldo"><small>Saldo</small><b>${rp(m-k)}</b><span>▲ Masuk ${rp(m)}</span><span>▼ Keluar ${rp(k)}</span></div>
 <div class="grafik">${Object.keys(bln).sort().slice(-6).map(b=>`<div><p><i style="height:${Math.max(0,bln[b].Masuk)/max*70}px"></i><i class="kel" style="height:${Math.max(0,bln[b].Keluar)/max*70}px"></i></p>${b.slice(5)}/${b.slice(2,4)}</div>`).join('')}</div>
 ${bend?`<form id="ktambah"><h3>Catat transaksi</h3><select id="kjenis" aria-label="Jenis"><option>Masuk</option><option>Keluar</option></select><input id="ktgl" type="date" aria-label="Tanggal" required value="${new Date().toLocaleDateString('en-CA')}"><input id="kjml" type="number" min="1" inputmode="numeric" placeholder="Jumlah (Rp)" aria-label="Jumlah" required><input id="kket" maxlength="100" placeholder="Keterangan / kegiatan" aria-label="Keterangan" required><label>Foto nota (opsional)<input id="knota" type="file" accept="image/*"></label><button class="kbtn">Simpan</button></form>`:''}
-<h3>Riwayat</h3>${data.slice().reverse().map(t=>`<div class="trx ${t.jenis}"><div><b>${esc(t.ket)}</b><small>${esc(t.tgl)} · ${t.jenis}${batal.has(t.id)?' · dibatalkan':''}</small></div><strong>${rp(t.jumlah)}</strong>${bend&&t.nota?`<button type="button" data-nota="${esc(t.id)}">Nota</button>`:''}${bend&&!t.batal&&!batal.has(t.id)?`<button type="button" data-batal="${esc(t.id)}">Batalkan</button>`:''}</div>`).join('')||'<p>Belum ada transaksi.</p>'}
+<details class="riw"><summary>🧾 Riwayat transaksi (${data.length})</summary>${data.slice().reverse().map(t=>`<div class="trx ${t.jenis}"><div><b>${esc(t.ket)}</b><small>${esc(t.tgl)} · ${t.jenis}${batal.has(t.id)?' · dibatalkan':''}</small></div><strong>${rp(t.jumlah)}</strong>${bend&&t.nota?`<button type="button" data-nota="${esc(t.id)}">Nota</button>`:''}${bend&&!t.batal&&!batal.has(t.id)?`<button type="button" data-batal="${esc(t.id)}">Batalkan</button>`:''}</div>`).join('')||'<p>Belum ada transaksi.</p>'}</details>
 <button type="button" class="kbtn" id="kunduh">Unduh laporan (CSV)</button>`;
 if(bend)$('ktambah').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.kbtn');b.disabled=true;b.textContent='Menyimpan…';try{const f=$('knota').files[0],j=await kirim({kas:'tambah',jenis:$('kjenis').value,tgl:$('ktgl').value,jumlah:$('kjml').value,ket:$('kket').value.trim(),foto:f?(await kecil(f)).split(',')[1]:''});if(!j.ok)throw j.pesan;muatKas()}catch(x){kabar(typeof x=='string'?x:'Gagal menyimpan. Cek riwayat sebelum mengulang.');b.disabled=false;b.textContent='Simpan'}}}
 $('kas').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{
@@ -519,4 +519,14 @@ addEventListener('click',e=>{if(e.target.closest('[data-v=kas]')){e.stopImmediat
 .saldo{padding:18px;border-radius:24px;color:#fff;background:linear-gradient(120deg,#0d6b4f,#22c58b);box-shadow:0 6px 0 #0a5039}.saldo b{display:block;font-size:32px}.saldo span{margin-right:14px;font-size:13px}.saldo small{color:#dffff1}
 .grafik{display:flex;gap:10px;justify-content:center;margin:18px 0;font-size:11px;text-align:center}.grafik p{display:flex;align-items:flex-end;gap:3px;height:72px;margin:0}.grafik i{width:12px;border-radius:6px 6px 0 0;background:#22c58b}.grafik i.kel{background:#f08a5d}
 .trx{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:10px;padding:12px;border-radius:16px;background:var(--card);border-left:5px solid #22c58b}.trx.Keluar{border-left-color:#f08a5d}.trx>div{flex:1}.trx b,.trx small{display:block}.trx button{border:1px solid var(--line);border-radius:99px;background:none;font-size:12px}.trx img{width:100%;border-radius:12px}</style>
+<script>
+// antrean: kiriman ke Apps Script satu per satu, ketukan ganda tidak dikirim dua kali
+(()=>{const asli=window.fetch.bind(window),jalan=new Map();let antre=Promise.resolve();
+window.fetch=(u,o)=>{if(!API_URL||u!==API_URL)return asli(u,o);const k=o.body;
+if(!jalan.has(k)){const baca=/"cek":true|"kas":"(lihat|nota)"/.test(k);
+const p=antre.then(()=>asli(u,o).catch(x=>{if(!baca)throw x;return new Promise(r=>setTimeout(r,1500)).then(()=>asli(u,o))}));
+antre=p.catch(()=>{});jalan.set(k,p);p.finally(()=>jalan.delete(k)).catch(()=>{})}
+return jalan.get(k).then(r=>r.clone())}})();
+</script>
+<style>.riw{margin:14px 0}.riw summary{cursor:pointer;padding:13px;border-radius:16px;background:var(--card);font-weight:600}.riw[open] summary{margin-bottom:10px}</style>
 </body></html>
