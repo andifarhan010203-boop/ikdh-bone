@@ -187,8 +187,7 @@ function draw(){
  const q=$('q').value.toLowerCase(),d=$('d').value;
  const ok=(r,div)=>r.join(' ').toLowerCase().includes(q)&&(!d||div.includes(d)||div=='Semua divisi');
  $('nav').innerHTML=[['timeline','Timeline'],['rutin','Rutin & insidental'],['progres','Progres'],['galeri','Galeri'],['kas','Kas']].map(([k,n])=>`<button data-v="${k}" aria-pressed="${view==k}">${n}</button>`).join('');
- const max=Math.max(1,...M.map(m=>A.filter(r=>r[0]==m).length));
- $('tide').innerHTML=M.map((m,i)=>{const n=A.filter(r=>r[0]==m).length;return `<button data-m="${i}" class="${(month??cur)==i?'on':''}" aria-label="${m}, ${n} kegiatan" aria-pressed="${month==i}">${n}<i style="height:${n/max*60+3}%"></i>${S[i]}</button>`}).join('');
+ window.peta&&peta(q,ok);
  $('tools').hidden=view=='progres'||view=='galeri';let h='';
  if(view=='galeri'){h=galeri()}else if(view=='timeline'){
   if(month!=null)h=`<nav><button data-m="all">Tampilkan semua bulan</button></nav>`;
@@ -529,4 +528,37 @@ antre=p.catch(()=>{});jalan.set(k,p);p.finally(()=>jalan.delete(k)).catch(()=>{}
 return jalan.get(k).then(r=>r.clone())}})();
 </script>
 <style>.riw{margin:14px 0}.riw summary{cursor:pointer;padding:13px;border-radius:16px;background:var(--card);font-weight:600}.riw[open] summary{margin-bottom:10px}</style>
+<script>
+$('tide').className='peta';$('tide').setAttribute('aria-label','Pilih bulan, geser ke samping');
+const WARNA=[220,245,265,290,325,350,20,38,150,172,195,208],PANJANG='Desember Januari Februari Maret April Mei Juni Juli Agustus September Oktober November'.split(' ');
+function peta(q,ok){const el=$('tide'),lama=el.scrollLeft,cari=q||$('d').value;
+const isi=M.map(m=>A.filter(r=>r[0]==m&&(!cari||ok(r,r[3]))&&(!st||r[5]==st)));
+const pertama=cari?(isi[cur]?.length?cur:isi.findIndex(x=>x.length)):-1,fokus=month??(pertama>=0?pertama:Math.min(11,Math.max(0,cur)));
+el.innerHTML=isi.map((x,i)=>{const s=x.filter(r=>r[5]=='Selesai').length;return `<button type="button" data-m="${i}" style="--h:${WARNA[i]}" class="${i==fokus?'on':''} ${x.length?'':'kosong'}" aria-pressed="${month==i}" aria-label="${M[i]}, ${x.length} kegiatan"><small>${i?2027:2026}${i==cur?' · kini':''}</small><strong>${PANJANG[i]}</strong><em>${x.length}</em><span>${x.length?(cari?'cocok':'kegiatan'):(cari?'tidak cocok':'jeda')}</span><ul>${x.slice(0,2).map(r=>`<li>${esc(r[2])}</li>`).join('')}</ul><u><s style="width:${x.length?s/x.length*100:0}%"></s></u></button>`}).join('');
+putar(fokus)}
+let pos=0,anim=0,seret=null,geser=false;
+function susun(){const el=$('tide'),R=Math.min(150,el.clientWidth*.38);[...el.children].forEach((c,i)=>{const s=(i-pos)*Math.PI/6,d=(Math.cos(s)+1)/2;
+c.style.transform=`translate(-50%,0) translate(${Math.sin(s)*R}px,${(d-1)*46}px) scale(${.46+.54*d})`;c.style.zIndex=Math.round(d*100);c.style.opacity=.3+.7*d})}
+function putar(ke){cancelAnimationFrame(anim);const dari=pos,beda=((ke-dari)%12+18)%12-6,t0=performance.now(),lama=matchMedia('(prefers-reduced-motion:reduce)').matches?0:700;
+susun();(function f(t){const p=lama?Math.min(1,Math.max(0,t-t0)/lama):1;pos=dari+beda*(1-Math.pow(1-p,3));susun();if(p<1)anim=requestAnimationFrame(f)})(t0)}
+const pt=$('tide');
+pt.addEventListener('pointerdown',e=>{cancelAnimationFrame(anim);seret={x:e.clientX,p:pos};geser=false});
+pt.addEventListener('pointermove',e=>{if(!seret)return;const dx=e.clientX-seret.x;if(!geser&&Math.abs(dx)>8){geser=true;pt.setPointerCapture(e.pointerId)}if(geser){pos=seret.p-dx/70;susun()}});
+const lepas=()=>{if(!seret)return;seret=null;const k=Math.round(pos);putar(k);[...pt.children].forEach((c,i)=>c.classList.toggle('on',i==((k%12)+12)%12))};
+pt.addEventListener('pointerup',lepas);pt.addEventListener('pointercancel',lepas);
+pt.addEventListener('click',e=>{if(geser){e.stopPropagation();e.preventDefault();geser=false}},true);
+// pencarian: lepaskan filter bulan, ikuti diagram, pindah ke menu yang berisi hasil
+$('q').oninput=$('d').onchange=()=>{const q=$('q').value.toLowerCase(),d=$('d').value,ada=(x,i)=>x.some(r=>r.join(' ').toLowerCase().includes(q)&&(!d||r[i].includes(d)));
+month=null;st='';view=(q||d)&&!ada(A,3)&&ada(R,1)?'rutin':'timeline';draw()};
+draw();
+</script>
+<style>#tide.peta{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:14px -16px;padding:14px calc(50% - 78px) 26px}
+#tide button{flex:0 0 156px;height:210px;scroll-snap-align:center;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:14px;border:0;border-radius:26px;color:#fff;background:linear-gradient(150deg,hsl(var(--h) 85% 62%),hsl(calc(var(--h) + 35) 70% 38%));box-shadow:0 7px 0 hsl(var(--h) 60% 28%),0 16px 22px hsl(var(--h) 70% 40%/.35);transition:filter .3s}
+#tide button:before{content:"";position:absolute;width:120px;height:120px;right:-35px;top:-35px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff8,#fff1 60%,transparent 70%);animation:ayun 4s ease-in-out infinite}
+#tide strong{font:700 19px 'Outfit',sans-serif}#tide em{font:800 54px/1 'Outfit',sans-serif;font-style:normal;margin-top:6px;text-shadow:0 5px 0 #0003}#tide small{font-size:11px;color:#fff}#tide span{font-size:12px}
+#tide ul{margin:8px 0 0;padding-left:14px;font-size:10px;line-height:1.35}#tide u{position:absolute;left:14px;right:14px;bottom:10px;height:5px;border-radius:9px;background:#fff4;text-decoration:none}#tide s{display:block;height:100%;border-radius:9px;background:#fff}
+#tide .kosong{filter:saturate(.25) brightness(.9)}#tide .on{outline:3px solid var(--card);outline-offset:-6px}</style>
+<style>#tide.peta{display:block;position:relative;height:290px;margin:14px -16px;padding:0;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
+#tide.peta button{position:absolute;left:50%;top:62px;width:156px;height:210px;transition:filter .3s;will-change:transform}
+#tide.peta:after{content:"";position:absolute;left:10%;right:10%;bottom:4px;height:28px;border-radius:50%;border:2px solid #5b5ce644;box-shadow:0 0 24px #5b5ce655;pointer-events:none}</style>
 </body></html>
