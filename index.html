@@ -445,4 +445,22 @@ header img{cursor:pointer;animation:denyut 2.4s infinite}@keyframes denyut{70%{b
 #kilas{width:min(360px,92vw);max-height:88vh;padding:22px;border:0;border-radius:30px;background:linear-gradient(160deg,#fff,#e9ebff);color:var(--ink);text-align:center}#kilas[open]{animation:naik .5s}#kilas::backdrop{background:#14143caa;backdrop-filter:blur(6px)}#kilas h2{margin:2px 0}.tgl{font-size:13px}
 .dua{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.dua div{padding:12px;border-radius:18px;background:#fff;box-shadow:0 4px 0 #dcdef8;font-size:12px}.dua b{display:block;font-size:28px;color:var(--acc)}.dua .lebar{grid-column:1/-1}#kilas ul{text-align:left;font-size:13px}#kilas blockquote{margin:12px 0;padding:14px;border-radius:18px;color:#fff;background:linear-gradient(120deg,#2a2a7c,#6c6ced)}
 #kilas button{width:100%;padding:13px;border:0;border-radius:99px;color:#fff;background:linear-gradient(90deg,#1b1d52,#4b3fd6)}</style>
+<script>
+$('pganti').insertAdjacentHTML('beforebegin','<button type="button" id="ptema"></button>');
+let tema='';try{tema=localStorage.getItem('tema')||''}catch(e){}
+const sistem=matchMedia('(prefers-color-scheme:dark)');
+function pasangTema(){const m=tema?tema=='malam':sistem.matches;document.documentElement.classList.toggle('malam',m);$('ptema').textContent=m?'☀️ Mode terang':'🌙 Mode malam';document.querySelector('meta[name=theme-color]')?.setAttribute('content',m?'#0c0e24':'#f3f4ff')}
+$('ptema').onclick=()=>{tema=document.documentElement.classList.contains('malam')?'terang':'malam';try{localStorage.setItem('tema',tema)}catch(e){}pasangTema()};
+sistem.addEventListener('change',pasangTema);pasangTema();
+</script>
+<style>
+html.malam{--bg:#0c0e24;--card:#181b3d;--ink:#eef0ff;--mut:#a6abd6;--line:#343968;--acc:#9d9eff;color-scheme:dark}
+html.malam body,html.malam #gerbang{background:linear-gradient(160deg,#141735,#080a1a) fixed}
+html.malam :is(.box,.tide,.clock div,input,select,article,.stat,.stat button,.total,.ring+*,#nav button:not([aria-pressed=true]),.step button,.aksi a,#bawah,.angka,.org,.pohon div,#isiT details,.kisi button:not(.on),.jelas,#isiT ol li,.dua div,#profil button:not(.utama),.kartu button:not(.utama),.kartu input,#glogo){background:#181b3d;border-color:#2c3060;color:var(--ink);box-shadow:0 4px 0 #05061233,0 10px 22px #0006}
+html.malam .ket{background:none!important;box-shadow:none!important}html.malam .next{background:linear-gradient(120deg,#2a2a7c,#5b5ce6 65%,#8f7bff)!important;box-shadow:0 6px 0 #25246b,0 22px 34px #0008!important}
+html.malam .ring{background:radial-gradient(#181b3d 56%,transparent 58%),conic-gradient(#22c58b var(--s),#8f90ff 0 var(--j),#343968 0)}
+html.malam :is(dialog#tentang,#profil,#kilas,dialog#tanya,dialog#lihat){background:#10122c;color:var(--ink)}
+html.malam .tag.Belum,html.malam .step button.now{color:#ffd27a}html.malam .step button.Berjalan.now{color:#aeb0ff}html.malam .step button.Selesai.now,html.malam .tag.Selesai{color:#5fe3ac}
+html.malam .step button.now{background:#282c5c;border-color:currentColor}
+</style>
 </body></html>
