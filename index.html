@@ -395,7 +395,7 @@ const tebal=t.matches('.utama,[data-set],.up'),sedang=t.matches('#nav button,#ba
 if(tebal||sedang)navigator.vibrate?.(tebal?18:8);
 efek('riak '+(tebal?'tebal':sedang?'sedang':'tipis'),x,y,t.closest('dialog')||document.body,{transform:'scale(.3)',opacity:1},{transform:`scale(${tebal?4.5:sedang?3:2})`,opacity:0},tebal?600:sedang?450:320)},true);
 // jejak tipis mengikuti kursor atau jari
-let lalu=0;addEventListener('pointermove',e=>{if(tenang.matches||e.timeStamp-lalu<40)return;lalu=e.timeStamp;
+let lalu=0;addEventListener('pointermove',e=>{if(tenang.matches||e.pointerType!='mouse'||e.timeStamp-lalu<40)return;lalu=e.timeStamp;
 efek('jejak',e.clientX,e.clientY,document.querySelector('dialog[open]')||document.body,{transform:'scale(1)',opacity:.5},{transform:'scale(.2)',opacity:0},350)},{passive:true});
 </script>
 <style>header b::after,body.admin header b::after{content:attr(data-sapa)}#galatNama{color:#b42318;margin:6px 0 0}.sapaan #pilih{display:none}#halo{margin-top:22px;font-size:20px;color:var(--acc);animation:naik .6s both}
@@ -471,7 +471,7 @@ html.malam .step button.now{background:#282c5c;border-color:currentColor}
 <div id="aurora" aria-hidden="true"><i></i><i></i><i></i><canvas id="langit"></canvas></div>
 <script>
 (()=>{const c=$('langit'),g=c.getContext('2d'),P=Array.from({length:45},()=>({x:Math.random(),y:Math.random(),r:Math.random(),v:.3+Math.random()}));let w,h,jari={x:-999,y:-999},lalu=0;
-const diam=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const diam=matchMedia('(prefers-reduced-motion:reduce),(pointer:coarse)').matches;
 function ukur(){const d=Math.min(devicePixelRatio,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;g.setTransform(d,0,0,d,0,0)}ukur();addEventListener('resize',ukur);
 addEventListener('pointermove',e=>jari={x:e.clientX,y:e.clientY},{passive:true});addEventListener('pointerdown',e=>jari={x:e.clientX,y:e.clientY},{passive:true});
 function gambar(t){if(!diam)requestAnimationFrame(gambar);if(t-lalu<32&&!diam)return;lalu=t;g.clearRect(0,0,w,h);const malam=document.documentElement.classList.contains('malam');
@@ -543,7 +543,7 @@ function putar(ke){cancelAnimationFrame(anim);const dari=pos,beda=((ke-dari)%12+
 susun();(function f(t){const p=lama?Math.min(1,Math.max(0,t-t0)/lama):1;pos=dari+beda*(1-Math.pow(1-p,3));susun();if(p<1)anim=requestAnimationFrame(f)})(t0)}
 const pt=$('tide');
 pt.addEventListener('pointerdown',e=>{cancelAnimationFrame(anim);seret={x:e.clientX,p:pos};geser=false});
-pt.addEventListener('pointermove',e=>{if(!seret)return;const dx=e.clientX-seret.x;if(!geser&&Math.abs(dx)>8){geser=true;pt.setPointerCapture(e.pointerId)}if(geser){pos=seret.p-dx/70;susun()}});
+pt.addEventListener('pointermove',e=>{if(!seret)return;const dx=e.clientX-seret.x;if(!geser&&Math.abs(dx)>8){geser=true;pt.setPointerCapture(e.pointerId)}if(geser){pos=seret.p-dx/70;cancelAnimationFrame(anim);anim=requestAnimationFrame(susun)}});
 const lepas=()=>{if(!seret)return;seret=null;const k=Math.round(pos);putar(k);[...pt.children].forEach((c,i)=>c.classList.toggle('on',i==((k%12)+12)%12))};
 pt.addEventListener('pointerup',lepas);pt.addEventListener('pointercancel',lepas);
 pt.addEventListener('click',e=>{if(geser){e.stopPropagation();e.preventDefault();geser=false}},true);
@@ -561,4 +561,14 @@ draw();
 <style>#tide.peta{display:block;position:relative;height:290px;margin:14px -16px;padding:0;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
 #tide.peta button{position:absolute;left:50%;top:62px;width:156px;height:210px;transition:filter .3s;will-change:transform}
 #tide.peta:after{content:"";position:absolute;left:10%;right:10%;bottom:4px;height:28px;border-radius:50%;border:2px solid #5b5ce644;box-shadow:0 0 24px #5b5ce655;pointer-events:none}</style>
+<script>
+if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+// browser di dalam WhatsApp/Instagram dan sejenisnya tidak bisa memasang aplikasi
+if(/FBAN|FBAV|Instagram|Line\/|TikTok|; wv\)/i.test(navigator.userAgent)){$('pasang').onclick=()=>{$('cara').textContent='Buka dulu di Chrome (Android) atau Safari (iPhone): tekan menu titik tiga, lalu "Buka di browser".'}}
+</script>
+<style>@media(pointer:coarse){
+#aurora i,#tide button:before,#nav button span,.next:before,.next:after,.pentas i,header img,.kisi button span,#bawah .tengah{animation:none!important}
+#langit{display:none}dialog::backdrop,#gel{backdrop-filter:none!important}
+#tide.peta button{transition:none;box-shadow:0 6px 0 hsl(var(--h) 60% 28%)}
+.box,article,.stat,.clock div{backdrop-filter:none}article,.next,.stat{transition:none}.dalam{transform:none;opacity:1}}</style>
 </body></html>
