@@ -315,6 +315,7 @@ amati();new MutationObserver(amati).observe($('out'),{childList:true});
 addEventListener('pointermove',e=>{return;const c=e.target.closest('article,.stat,.next');document.querySelectorAll('.miring').forEach(x=>{if(x!=c){x.style.transform='';x.classList.remove('miring')}});if(!c)return;const r=c.getBoundingClientRect();c.classList.add('miring');c.style.transform=`perspective(700px) rotateY(${((e.clientX-r.left)/r.width-.5)*8}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*8}deg) translateY(-4px)`});
 addEventListener('pointerup',()=>document.querySelectorAll('.miring').forEach(x=>{x.style.transform='';x.classList.remove('miring')}));
 </script><script>
+const INTI=[['Ketua','Andi Muhammad Farhan'],['Wakil Ketua','Alfisyahring'],['Sekretaris','Dovin Nofri Ramadhani'],['Bendahara','Alia Syahring']];
 const DIV=[
 ['🕌','Keagamaan & Pembinaan SDM','Angga Saputra',['Qahar','Nuraisyah','Jurfayani'],'Membina keimanan, ibadah, akhlak, dan kualitas diri anggota.',['Pengajian rutin · 2x sebulan','Pelatihan karya tulis ilmiah · 8 pertemuan','Lingkar Sore IKDH · 1x sebulan','Tur Masjid Ramadhan']],
 ['🤝','Humas & Acara','Muh Alif',['Ahmad Fauzan','Reza Aditya','Arnasari'],'Menjaga komunikasi dengan Pusat, senior, dan alumni serta menyiapkan acara.',['IKDH Camp tahunan','Silaturahmi senior/instansi','Buka puasa bersama','Kebersamaan/Haflah · 1x sebulan']],
@@ -322,7 +323,7 @@ const DIV=[
 ['🌷','Kemuslimahan','Lita Nur Aini',['Raihana','Nur Aulia'],'Membina anggota muslimah dan menyalurkan aspirasinya ke BPH.',['Kajian keputrian · 3x kepengurusan','Kebersamaan muslimah']]];
 const TUJUAN=[['🤲','Kekeluargaan','Mempererat kekeluargaan dan kebersamaan dalam membina persatuan.'],['🛡️','Garda pondok','Membela serta menjaga kelangsungan pendidikan Pondok Pesantren Darul Huffadh.'],['🌱','Budi & cerdas','Mempertinggi budi pekerti dan kecerdasan anggota untuk mengabdi pada umat dan bangsa.'],['📖','Cita pendiri','Turut mewujudkan cita-cita Ust. Lanre Said: menuju pulau idaman Al-Qur’an dan Hadits Shahih.']];
 const BIDANG=[['📚','Pendidikan & Dakwah','Membantu program pondok dan mengadakan kegiatan yang mendidik anggota.'],['🫂','Sosial','Berperan dalam membangun masyarakat Indonesia.'],['💼','Ekonomi','Usaha perdagangan, jasa, industri, dan forum pengusaha IKDH.'],['📡','Informasi & Publikasi','Pusat informasi, media publikasi, dan pusat data IKDH.'],['🌸','Keputrian','Bidang kegiatan khusus anggota perempuan.']];
-document.body.insertAdjacentHTML('beforeend','<dialog id="tentang" aria-label="Tentang IKDH"><div class="kep"><button type="button" class="x" aria-label="Tutup">✕</button><img alt="Logo IKDH"><h2>Ikatan Keluarga Darul Huffadh</h2><div class="tab"></div></div><div id="isiT"></div></dialog><div id="gel" hidden></div>');
+document.body.insertAdjacentHTML('beforeend','<dialog id="tentang" aria-label="Tentang IKDH"><div class="kep"><button type="button" class="x" aria-label="Tutup">✕</button><img alt="Logo IKDH"><h2>IKDH Bone</h2><p class="sub">Ikatan Keluarga Darul Huffadh</p><div class="tab"></div></div><div id="isiT"></div></dialog><div id="gel" hidden></div>');
 const T=$('tentang'),angka=(n,l)=>`<div class="angka"><b data-n="${n}">0</b>${l}</div>`,pilih=(d,id)=>`<div class="kisi">${d.map((x,i)=>`<button type="button" data-p="${id}" data-i="${i}"><span>${x[0]}</span>${x[1]}</button>`).join('')}</div><p class="jelas" id="${id}">Ketuk salah satu untuk melihat penjelasan.</p>`;
 const HAL={
 Pusat:()=>`<p>Organisasi keluarga dan alumni Pondok Pesantren Darul Huffadh. Berasaskan Islam, bersifat kekeluargaan, dan tidak berafiliasi dengan ormas atau partai politik.</p><div class="tiga">${angka(2005,'berdiri')}${angka(4,'tujuan')}${angka(5,'bidang')}</div>
@@ -330,7 +331,7 @@ Pusat:()=>`<p>Organisasi keluarga dan alumni Pondok Pesantren Darul Huffadh. Ber
 'Cabang Bone':()=>`<p>IKDH Cabang Bone adalah wadah anggota di wilayah Bone, di bawah pembinaan Pimpinan Pusat.</p><div class="pohon"><div>Pimpinan Pusat IKDH</div><i>▼</i><div>IKDH Cabang Bone</div><i>▼</i><div>Anggota</div></div>
 <div class="tiga">${angka(A.length,'agenda')}${angka(R.length,'rutin & insidental')}${angka(4,'divisi')}</div>
 <h3>Ketentuan cabang</h3><ul><li>Dibentuk dengan minimal 9 anggota dan persetujuan Pusat</li><li>Punya 5 suara dalam Musyawarah Besar</li><li>Melaporkan rencana kegiatan setiap tahun kerja</li><li>Musyawarah Cabang tiap 2 tahun</li></ul><h3>Tonggak</h3><ol><li><b>2026</b> Musyawarah Cabang I IKDH Bone</li></ol>`,
-Pengurus:()=>DIV.map(d=>`<details name="dv"><summary><span>${d[0]}</span>${d[1]}</summary><p>${d[4]}</p><div class="org utama2"><i>${d[2][0]}</i><b>${d[2]}</b><small>Koordinator</small></div><div class="kisi">${d[3].map(n=>`<div class="org"><i>${n[0]}</i><b>${n}</b><small>Anggota</small></div>`).join('')}</div><h4>Program kerja</h4><ul>${d[5].map(p=>`<li>${p}</li>`).join('')}</ul></details>`).join('')};
+Pengurus:()=>`<h3 class="jinti">Pengurus inti</h3><div class="inti">${INTI.map((x,i)=>`<div class="kartuI ${i?'':'ketua'}" style="--d:${i*.08}s"><i>${x[1].split(' ').filter((_,j,a)=>!j||j==a.length-1).map(w=>w[0]).join('')}</i><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div><h3 class="jinti">Divisi</h3>`+DIV.map(d=>`<details name="dv"><summary><span>${d[0]}</span>${d[1]}</summary><p>${d[4]}</p><div class="org utama2"><i>${d[2][0]}</i><b>${d[2]}</b><small>Koordinator</small></div><div class="kisi">${d[3].map(n=>`<div class="org"><i>${n[0]}</i><b>${n}</b><small>Anggota</small></div>`).join('')}</div><h4>Program kerja</h4><ul>${d[5].map(p=>`<li>${p}</li>`).join('')}</ul></details>`).join('')};
 function tentang(k='Pusat'){T.querySelector('img').src=document.querySelector('header img').src;
 T.querySelector('.tab').innerHTML=Object.keys(HAL).map(n=>`<button type="button" data-t="${n}" aria-pressed="${n==k}">${n}</button>`).join('');
 $('isiT').innerHTML=HAL[k]();$('isiT').style.animation='none';$('isiT').offsetWidth;$('isiT').style.animation='';if(!T.open)T.showModal();T.scrollTop=0;
@@ -544,7 +545,8 @@ return jalan.get(k).then(r=>r.clone())}})();
 <script>
 $('tide').className='peta';$('tide').setAttribute('aria-label','Pilih bulan, geser ke samping');
 const WARNA=[220,245,265,290,325,350,20,38,150,172,195,208],PANJANG='Desember Januari Februari Maret April Mei Juni Juli Agustus September Oktober November'.split(' ');
-function peta(q,ok){const el=$('tide'),lama=el.scrollLeft,cari=q||$('d').value;
+let menggeser=false;
+function peta(q,ok){if(menggeser)return;const el=$('tide'),lama=el.scrollLeft,cari=q||$('d').value;
 const isi=M.map(m=>A.filter(r=>r[0]==m&&(!cari||ok(r,r[3]))&&(!st||r[5]==st)));
 const pertama=cari?(isi[cur]?.length?cur:isi.findIndex(x=>x.length)):-1,fokus=month??(pertama>=0?pertama:Math.min(11,Math.max(0,cur)));
 el.innerHTML=isi.map((x,i)=>{const s=x.filter(r=>r[5]=='Selesai').length;return `<button type="button" data-m="${i}" style="--h:${WARNA[i]}" class="${i==fokus?'on':''} ${x.length?'':'kosong'}" aria-pressed="${month==i}" aria-label="${M[i]}, ${x.length} kegiatan"><small>${i?2027:2026}${i==cur?' · kini':''}</small><strong>${PANJANG[i]}</strong><em>${x.length}</em><span>${x.length?(cari?'cocok':'kegiatan'):(cari?'tidak cocok':'jeda')}</span><ul>${x.slice(0,2).map(r=>`<li>${esc(r[2])}</li>`).join('')}</ul><u><s style="width:${x.length?s/x.length*100:0}%"></s></u></button>`}).join('');
@@ -556,8 +558,8 @@ function putar(ke){cancelAnimationFrame(anim);const dari=pos,beda=((ke-dari)%12+
 susun();(function f(t){const p=lama?Math.min(1,Math.max(0,t-t0)/lama):1;pos=dari+beda*(1-Math.pow(1-p,3));susun();if(p<1)anim=requestAnimationFrame(f)})(t0)}
 const pt=$('tide');
 pt.addEventListener('pointerdown',e=>{cancelAnimationFrame(anim);seret={x:e.clientX,p:pos};geser=false});
-pt.addEventListener('pointermove',e=>{if(!seret)return;const dx=e.clientX-seret.x;if(!geser&&Math.abs(dx)>8){geser=true;pt.setPointerCapture(e.pointerId)}if(geser){pos=seret.p-dx/70;cancelAnimationFrame(anim);anim=requestAnimationFrame(susun)}});
-const lepas=()=>{if(!seret)return;seret=null;const k=Math.round(pos);putar(k);[...pt.children].forEach((c,i)=>c.classList.toggle('on',i==((k%12)+12)%12))};
+pt.addEventListener('pointermove',e=>{if(!seret)return;const dx=e.clientX-seret.x;if(!geser&&Math.abs(dx)>8){geser=true;pt.setPointerCapture(e.pointerId)}if(geser){pos=seret.p-dx/70;cancelAnimationFrame(anim);anim=requestAnimationFrame(susun);const k=((Math.round(pos)%12)+12)%12;if(k!==month){month=k;menggeser=true;draw();navigator.vibrate?.(12)}}});
+const lepas=()=>{if(!seret)return;seret=null;if(menggeser){menggeser=false;month=((Math.round(pos)%12)+12)%12;draw()}else putar(Math.round(pos))};
 pt.addEventListener('pointerup',lepas);pt.addEventListener('pointercancel',lepas);
 pt.addEventListener('click',e=>{if(geser){e.stopPropagation();e.preventDefault();geser=false}},true);
 // pencarian: lepaskan filter bulan, ikuti diagram, pindah ke menu yang berisi hasil
@@ -731,8 +733,160 @@ const baris=(id,t,fn)=>{const b=document.createElement('button');b.type='button'
 daftar.append(document.querySelector('.gfoto'),$('pganti'),baris('rmalam','Ganti mode tampilan',()=>$('ptema').click()),baris('rtentang','Tentang IKDH',()=>{P.close();tentang()}),baris('rdok','Dokumen',()=>{P.close();$('nav').querySelector('[data-v=dok]').dispatchEvent(new MouseEvent('click',{bubbles:true}))}),$('paksi'));
 const ptema=$('ptema');P.replaceChildren(sampul,$('pava'),idp,tig,daftar);
 const isi=()=>{const s=A.filter(r=>r[5]=='Selesai').length,j=A.filter(r=>r[5]=='Berjalan').length,sisa=Math.max(0,Math.ceil((new Date('2027-01-23T00:00:00+08:00')-Date.now())/864e5));
-tig.innerHTML=`<div><b>${s}</b>Selesai</div><div><b>${j}</b>Berjalan</div><div><b>${sisa}</b>Hari ke Camp</div>`};
+tig.innerHTML=`<div><b>${s}</b>Selesai</div><div><b>${j}</b>Berjalan</div><div><b>${A.filter(r=>{try{return localStorage.getItem('hadir:'+r[2])=='1'}catch(e){return false}}).length}</b>Kuikuti</div>`};
 new MutationObserver(()=>{if(P.open)isi()}).observe(P,{attributes:true,attributeFilter:['open']});
 $('pfile').parentNode.firstChild.textContent='Ganti foto profil'})();
+</script>
+<style>
+.sampul{height:200px;transition:background .4s}.sampul>.lat,.sampul>.lat:before{position:absolute;inset:0}
+.sampul .lat{overflow:hidden}.sampul .lat:before{content:"";inset:-40%;animation:hanyut 40s linear infinite}
+.s-bintang{background:linear-gradient(140deg,#15174a,#3b34c4 60%,#7a6cff)}
+.s-bintang .lat:before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='white' stroke-width='1.1' opacity='.35'%3E%3Crect x='14' y='14' width='28' height='28'/%3E%3Crect x='14' y='14' width='28' height='28' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E") 0 0/56px}
+.s-laut{background:linear-gradient(180deg,#0a3d7a,#1aa6c9)}
+.s-laut .lat:before{inset:auto 0 0 0;height:70px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10Q15 0 30 10T60 10T90 10T120 10V20H0z' fill='white' fill-opacity='.22'/%3E%3C/svg%3E") 0 0/120px 70px repeat-x;animation:ombak 6s linear infinite}
+.s-laut .lat:after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10Q15 0 30 10T60 10T90 10T120 10V20H0z' fill='white' fill-opacity='.3'/%3E%3C/svg%3E") 0 0/90px 46px repeat-x;animation:ombak 4s linear infinite reverse}
+.s-senja{background:linear-gradient(180deg,#42257a,#c43d7a 55%,#ffb04a)}.s-senja .lat:before{inset:auto;width:120px;height:120px;right:20px;bottom:-30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff7c2,#ffd36b 55%,#ff9a3c);box-shadow:0 0 60px 20px #ffb04a88;animation:naikturun 6s ease-in-out infinite alternate}
+.s-foto{background:#15174a}.s-foto .lat:before{inset:-30px;background:var(--foto) center/cover;filter:blur(14px) brightness(.8) saturate(1.2);animation:none}
+.sampul .lat:after{}.lencana{position:absolute;left:18px;bottom:52px;display:flex;gap:10px;align-items:center;color:#fff;font:600 11px 'Plus Jakarta Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 2px 8px #0006}.lencana img{width:34px;height:34px;filter:drop-shadow(0 4px 8px #0007)}
+@keyframes hanyut{to{transform:translate(56px,56px)}}@keyframes ombak{to{background-position-x:120px}}@keyframes naikturun{to{translate:0 -26px}}
+#rsampul{--ik:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b5ce6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='3'/%3E%3Ccircle cx='9' cy='11' r='2'/%3E%3Cpath d='M21 16l-5-4-9 7'/%3E%3C/svg%3E")}
+@media(prefers-reduced-motion:reduce){.sampul .lat:before,.sampul .lat:after{animation:none!important}}
+</style>
+<script>
+(()=>{const S=$('profil').querySelector('.sampul'),lat=document.createElement('div');lat.className='lat';
+const lc=document.createElement('div');lc.className='lencana';lc.innerHTML=`<img alt="" src="${document.querySelector('header img').src}"><span>IKDH Bone<br>2026 – 2027</span>`;S.prepend(lat);S.append(lc);
+window.sampulEl=S})();
+</script>
+<style>.lencana{display:none!important}
+.wm{position:absolute;right:-30px;bottom:-40px;width:200px;opacity:.3;filter:grayscale(1) brightness(3);animation:putarwm 60s linear infinite;pointer-events:none}
+.pil{position:absolute;left:16px;bottom:56px;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 10px;border-radius:99px;background:#ffffff26;backdrop-filter:blur(8px);border:1px solid #ffffff44;color:#fff;font:600 12px 'Plus Jakarta Sans',sans-serif;box-shadow:0 8px 20px #0003}.pil svg{width:16px;height:16px}.pil b{font:800 15px 'Outfit',sans-serif;font-variant-numeric:tabular-nums}
+@keyframes putarwm{to{rotate:360deg}}
+.inti{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}.jinti{margin:14px 2px 8px}
+.kartuI{position:relative;padding:14px 10px 12px;border-radius:22px;text-align:center;background:linear-gradient(145deg,#fff,#eef0ff);box-shadow:0 4px 0 #d5d8fa,0 14px 24px #5b5ce62b;animation:naik .55s var(--d,0s) both}
+.kartuI i{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 8px;border-radius:50%;font:800 18px 'Outfit',sans-serif;font-style:normal;color:#fff;background:linear-gradient(145deg,#8f90ff,#4b3fd6);box-shadow:0 5px 0 #372fa8}
+.kartuI small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}.kartuI b{display:block;margin-top:2px;font-size:14px;line-height:1.25}
+.kartuI:last-child:nth-child(even){grid-column:1/-1}.kartuI.ketua{grid-column:1/-1;background:linear-gradient(145deg,#fff8e6,#ffe9b8);box-shadow:0 4px 0 #e6c47a,0 14px 26px #e08a0033}.kartuI.ketua i{width:62px;height:62px;font-size:22px;background:linear-gradient(145deg,#ffd36b,#e08a00);box-shadow:0 5px 0 #a86500}.kartuI.ketua small{color:#a86500}.kartuI.ketua b{font-size:17px;color:#3a2600}
+html.malam .kartuI:not(.ketua){background:#181b3d;box-shadow:0 4px 0 #05061244}html.malam .kartuI.ketua{background:linear-gradient(145deg,#3a2c0c,#5a4010)}html.malam .kartuI.ketua b{color:#ffe9b8}</style>
+<script>
+(()=>{const S=$('profil').querySelector('.sampul'),wm=document.createElement('img');wm.className='wm';wm.alt='';wm.src=document.querySelector('header img').src;
+const pil=document.createElement('div');pil.className='pil';S.append(wm,pil);
+const jam='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const isi=()=>{const s=Math.ceil((new Date('2027-01-23T00:00:00+08:00')-Date.now())/864e5);pil.innerHTML=s>0?`${jam}<span><b>${s}</b> hari menuju IKDH Camp</span>`:`${jam}<span>IKDH Bone · 2026–2027</span>`};
+isi();new MutationObserver(isi).observe($('profil'),{attributes:true,attributeFilter:['open']})})();
+</script>
+<script>
+(()=>{const P={heart:'M12 20s-7-4.4-7-10a4 4 0 017-2.4A4 4 0 0119 10c0 5.6-7 10-7 10z',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6z',leaf:'M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19c2-4 5-7 9-9',book:'M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 012-2h13',chat:'M4 5h16v11H9l-5 4z',users:'M9 11a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM2 20c0-4 3-6 7-6s7 2 7 6M16 4.500a3.500 3.500 0 010 6.500M18 14c2.500.7 4 2.500 4 6',case:'M3 8h18v11H3zM9 8V5h6v3M3 13h18',signal:'M12 12a1.500 1.500 0 100 .01M8 8a6 6 0 000 8M16 8a6 6 0 010 8M5 5a10 10 0 000 14M19 5a10 10 0 010 14',flower:'M12 9a3 3 0 100 6 3 3 0 000-6zM12 9V3.500M12 15v5.500M9 12H3.500M15 12h5.500',mosque:'M5 21V12l7-9 7 9v9zM10 21v-5h4v5',mic:'M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4',camera:'M4 8h3l2-3h6l2 3h3v11H4zM12 11a3.500 3.500 0 100 7 3.500 3.500 0 000-7z',check:'M5 12l5 5 9-10',pin:'M12 21s7-6.500 7-12a7 7 0 10-14 0c0 5.500 7 12 7 12zM12 11.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5z'};
+const ic=(n,c='#5b5ce6')=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const ikTj=['heart','shield','leaf','book'],ikBd=['book','users','case','signal','flower'],ikDv=['mosque','mic','camera','flower'];
+const grup=(j,x)=>`<p class="gj">${j}</p><div class="grup">${x}</div>`;
+const baris=(a,b,c)=>`<div class="br">${a}<div><b>${b}</b>${c?`<small>${c}</small>`:''}</div></div>`;
+const aw=n=>n.split(' ').filter((_,j,a)=>!j||j==a.length-1).map(w=>w[0]).join('');
+HAL.Pusat=()=>`<div class="kartuT"><p>Organisasi keluarga dan alumni Pondok Pesantren Darul Huffadh. Berasaskan Islam, bersifat kekeluargaan, dan tidak berafiliasi dengan ormas atau partai politik.</p></div>
+<div class="tiga">${angka(2005,'berdiri')}${angka(4,'tujuan')}${angka(5,'bidang')}</div>
+${grup('Jejak',`<ol class="lini"><li><b>5 Agustus 2005</b><small>IKDH didirikan di Tuju-Tuju</small></li><li><b>6 Juli 2024</b><small>Mubes IV mengesahkan AD/ART</small></li></ol>`)}
+${grup('Tujuan',TUJUAN.map((t,i)=>`<details name="tj"><summary><span class="no">${ic(ikTj[i])}</span>${t[1]}</summary><p>${t[2]}</p></details>`).join(''))}
+<p class="gj">Bidang kegiatan</p><div class="geser">${BIDANG.map((b,i)=>`<div class="kb">${ic(ikBd[i])}<b>${b[1]}</b><small>${b[2]}</small></div>`).join('')}</div>
+${grup('Lokasi',baris(ic('pin'),'Pimpinan Pusat','Pondok Pesantren Darul Huffadh, Tuju-Tuju, Kajuara, Bone'))}`;
+HAL['Cabang Bone']=()=>`<div class="kartuT"><p>IKDH Cabang Bone adalah wadah anggota di wilayah Bone, di bawah pembinaan Pimpinan Pusat.</p></div>
+<div class="tiga">${angka(A.length,'agenda')}${angka(R.length,'rutin & insidental')}${angka(4,'divisi')}</div>
+${grup('Struktur',`<ol class="lini"><li><b>Pimpinan Pusat IKDH</b><small>Tuju-Tuju, Kajuara</small></li><li><b>IKDH Cabang Bone</b><small>Pengurus periode 2026–2027</small></li><li><b>Anggota</b><small>Alumni dan keluarga besar Darul Huffadh</small></li></ol>`)}
+${grup('Ketentuan cabang',['Dibentuk dengan minimal 9 anggota dan persetujuan Pusat','Punya 5 suara dalam Musyawarah Besar','Melaporkan rencana kegiatan setiap tahun kerja','Musyawarah Cabang tiap 2 tahun'].map(t=>baris(ic('check','#12a574'),t)).join(''))}
+${grup('Tonggak',`<ol class="lini"><li><b>2026</b><small>Musyawarah Cabang I IKDH Bone</small></li></ol>`)}`;
+HAL.Pengurus=()=>`${grup('Pengurus inti',INTI.map((x,i)=>`<div class="br ${i?'':'ket'}"><i class="av">${aw(x[1])}</i><div><b>${x[1]}</b><small>${x[0]}</small></div>${i?'':'<span class="lenc">Ketua</span>'}</div>`).join(''))}
+<p class="gj">Divisi</p>`+DIV.map((d,k)=>`<details name="dv" class="grup dv"><summary><span class="no">${ic(ikDv[k])}</span><div><b>${d[1]}</b><small>${d[3].length+1} orang</small></div></summary><p class="ds">${d[4]}</p>
+<div class="br"><i class="av em">${aw(d[2])}</i><div><b>${d[2]}</b><small>Koordinator</small></div></div>${d[3].map(n=>`<div class="br"><i class="av">${aw(n)}</i><div><b>${n}</b><small>Anggota</small></div></div>`).join('')}<p class="gj k">Program kerja</p><ul class="pk">${d[5].map(p=>`<li>${p}</li>`).join('')}</ul></details>`).join('');
+})();
+</script>
+<style>
+#tentang{background:var(--bg)!important;padding:0 0 40px}
+#tentang .kep{background:linear-gradient(170deg,#1c1f5c,#4338ca);padding:24px 16px 16px;border-radius:0 0 28px 28px;position:sticky;top:0;z-index:3}
+#tentang .kep img{width:76px;padding:7px;border-radius:20px;background:#fff;filter:none;animation:none;box-shadow:0 8px 24px #0005}#tentang .kep h2{margin:12px 0 2px;font-size:22px}
+.kep .sub{margin:2px 0 0;font-size:12.5px;color:#ffffffb3}
+.tab{margin-top:14px;padding:4px;border-radius:14px;background:#00000033}.tab button{flex:1;padding:8px 4px;border-radius:11px;background:none;color:#ffffffcc;font-size:13px;transition:background .25s,color .25s}.tab [aria-pressed=true]{background:#fff;color:#2a2a7c;box-shadow:0 2px 8px #0004}
+#isiT{padding:6px 16px 0}#isiT h3.jinti{display:none}
+.gj{margin:22px 4px 8px;font:700 12px 'Plus Jakarta Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}.gj.k{margin:12px 14px 4px}
+.grup{border-radius:20px;background:var(--card);overflow:hidden;box-shadow:0 1px 0 var(--line)}.grup>*+*{border-top:1px solid var(--line)}
+.kartuT{margin-top:14px;padding:16px;border-radius:20px;background:var(--card);box-shadow:0 1px 0 var(--line)}.kartuT p{margin:0;color:var(--ink)}
+#tentang .tiga{margin-top:10px}#tentang .angka{box-shadow:0 1px 0 var(--line);background:var(--card);border-radius:18px}
+.br{display:flex;align-items:center;gap:14px;padding:13px 14px}.br b,.br small{display:block}.br small{font-size:12px;color:var(--mut)}.br .ic{flex:none}
+.av{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;font:700 15px 'Outfit',sans-serif;font-style:normal;color:#4338ca;background:#e6e7ff}.av.em,.br.ket .av{color:#fff;background:linear-gradient(145deg,#ffcf5c,#e08a00)}
+.lenc{margin-left:auto;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;color:#8a5200;background:#ffeab8}
+details>summary{display:flex;align-items:center;gap:14px;padding:13px 14px;list-style:none;cursor:pointer;font-weight:600}details>summary::-webkit-details-marker{display:none}details>summary:after{content:"›";margin-left:auto;font-size:22px;color:var(--mut);transition:rotate .3s}details[open]>summary:after{rotate:90deg}
+.no{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:#5b5ce61f}.ic{width:22px;height:22px}
+details>p{margin:0;padding:0 14px 14px 66px;color:var(--mut);font-size:14px}details.dv>.ds{padding-left:14px}.dv>summary small{display:block;font-weight:500;font-size:12px;color:var(--mut)}.pk{margin:0;padding:0 14px 14px 32px;font-size:14px}
+.grup>details+details{border-top:1px solid var(--line)}details.grup{margin-bottom:10px}
+.geser{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}.kb{flex:0 0 66%;scroll-snap-align:start;padding:16px;border-radius:20px;background:var(--card);box-shadow:0 1px 0 var(--line)}.kb b{display:block;margin:10px 0 4px}.kb small{color:var(--mut);font-size:13px}
+.lini{list-style:none;margin:0;padding:6px 14px 6px 34px;position:relative}.lini:before{content:"";position:absolute;left:19px;top:20px;bottom:20px;width:2px;background:var(--line)}
+.lini li{position:relative;padding:8px 0}.lini li:before{content:"";position:absolute;left:-21px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px var(--card)}.lini b,.lini small{display:block}.lini small{color:var(--mut);font-size:13px}
+#isiT ol{border:0;padding:6px 14px 6px 34px}#isiT ol li{background:none;box-shadow:none;padding:8px 0;margin:0}
+html.malam .av{background:#2a2d62;color:#c9caff}html.malam .no{background:#2a2d6288}html.malam .lenc{background:#5a4010;color:#ffe9b8}
+</style>
+<style>
+.s-fajar{background:linear-gradient(135deg,#ff9a8b,#ff6a88 45%,#8e7cf0)}.s-fajar .lat:before{inset:auto;width:200px;height:200px;left:-50px;top:-60px;border-radius:50%;background:radial-gradient(circle,#fff9,#fff0 70%);animation:naikturun 7s ease-in-out infinite alternate}
+.s-rimba{background:linear-gradient(160deg,#052e22,#0f8a63)}.s-rimba .lat:before{background:radial-gradient(circle at 20% 30%,#7df0c055,transparent 30%),radial-gradient(circle at 80% 70%,#c6ff7a44,transparent 35%);inset:0;animation:napas 6s ease-in-out infinite alternate}
+@keyframes napas{to{scale:1.25}}
+.s-foto .lat:before{background:var(--foto) center/cover!important;filter:none!important;inset:0!important}
+.sampul.mini{width:100%;height:78px;position:relative;border-radius:16px;border:3px solid transparent}.mini .lat{border-radius:13px}.mini .lat:before{animation:none!important}.pilihan{margin:0;padding:0;background:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pilihan button{display:block;width:100%;padding:0;border:0;background:none;text-align:center;font-size:12px;font-weight:600;color:var(--ink)}.pilihan button.on .mini{border-color:var(--acc);box-shadow:0 0 0 3px #5b5ce644}.pilihan button span{display:block;margin-top:6px}
+.pilihan .tambah{display:grid;place-items:center;height:78px;border-radius:16px;border:2px dashed var(--acc);color:var(--acc);font-size:28px;background-size:cover;background-position:center}
+.lemb{width:min(380px,92vw);max-height:88vh;padding:20px;border:0;border-radius:28px;background:var(--card);color:var(--ink);box-shadow:0 30px 60px #0007}.lemb[open]{animation:naik .45s}.lemb::backdrop{background:#14143caa}.lemb h2{margin:0 0 12px;font-size:20px}.lemb .tt{width:100%;margin-top:14px;padding:13px;border:0;border-radius:99px;color:#fff;background:linear-gradient(90deg,#1b1d52,#4b3fd6)}
+.lemb details{border-top:1px solid var(--line);padding:2px 0}.lemb details p{margin:0 0 12px;padding:0;color:var(--mut);font-size:14px}.lemb summary{padding:12px 0}.kg{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line)}.kg small{display:block;color:var(--mut)}
+.daftar{margin:6px 16px 0}.gj+.daftar{margin-top:0}.tog:after{content:""!important;flex:none;width:48px;height:28px;border-radius:99px;margin-left:auto;background:radial-gradient(circle at 14px 50%,#fff 11px,transparent 12px),#c9cbe6;transition:background .25s}.tog[aria-checked=true]:after{background:radial-gradient(circle at calc(100% - 14px) 50%,#fff 11px,transparent 12px),#12a574}
+.profgj{margin:18px 20px 8px}
+/* kutipan beranda */
+#kata{position:relative;margin:14px 0;padding:18px 18px 16px;border-radius:28px;color:#fff;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;background:var(--g);box-shadow:0 6px 0 var(--b),0 20px 34px var(--s);transition:background .6s}
+#kata[data-w="0"]{--g:linear-gradient(135deg,#2a2a9c,#6c5cf0);--b:#1c1c70;--s:#5b5ce655}#kata[data-w="1"]{--g:linear-gradient(135deg,#0a4d6e,#13a8a0);--b:#073a52;--s:#13a8a055}#kata[data-w="2"]{--g:linear-gradient(135deg,#7a2a8c,#e0508a);--b:#561d63;--s:#e0508a55}#kata[data-w="3"]{--g:linear-gradient(135deg,#0d5e45,#3cc08a);--b:#094632;--s:#3cc08a55}#kata[data-w="4"]{--g:linear-gradient(135deg,#a34a12,#f0a030);--b:#7a360c;--s:#f0a03055}
+#kata:before{content:"";position:absolute;inset:-30%;opacity:.16;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='white' stroke-width='1.2'%3E%3Crect x='14' y='14' width='28' height='28'/%3E%3Crect x='14' y='14' width='28' height='28' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E") 0 0/56px;animation:hanyut 50s linear infinite}
+#kata:after{content:"“";position:absolute;right:10px;top:-26px;font:800 150px 'Outfit',sans-serif;color:#fff;opacity:.18;pointer-events:none}
+#kata>*{position:relative;z-index:1}.kt{display:flex;justify-content:space-between;align-items:center;font:700 11px 'Plus Jakarta Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase}.kt .kl{display:flex;align-items:center;gap:6px}.kt svg{width:14px;height:14px}.kt .kn{opacity:.7}
+#kata q{display:block;margin:14px 0 14px;min-height:96px;font:700 22px/1.3 'Outfit',sans-serif;letter-spacing:-.015em;quotes:none;text-shadow:0 2px 12px #0003}
+#kata q span{display:inline-block;margin-right:.28em;animation:kata .6s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i)*45ms)}@keyframes kata{from{opacity:0;translate:0 14px;filter:blur(5px)}}
+.kb2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}#kata cite{white-space:nowrap}#kata cite{display:flex;align-items:center;gap:8px;font:600 12px 'Plus Jakarta Sans',sans-serif;font-style:normal;color:#fff}#kata cite i{padding:3px 10px;border-radius:99px;font-style:normal;font-weight:700;background:#ffffff2e;backdrop-filter:blur(6px)}
+.ak{display:flex;gap:6px;flex:none}.ak button{height:34px;min-width:34px;padding:0 13px;border:0;border-radius:99px;font:700 12px 'Plus Jakarta Sans',sans-serif;color:#fff;background:#ffffff2e;backdrop-filter:blur(6px)}
+#kata .titik{display:flex;gap:4px;margin-top:14px}#kata .titik i{height:3px;flex:1;border-radius:3px;background:#ffffff40;overflow:hidden}#kata .titik i.on:after{content:"";display:block;height:100%;background:#fff;animation:isiK 14s linear}@keyframes isiK{from{width:0}}
+body[data-hal=isi] #kata{display:none!important}
+html.ringan *,html.ringan *:before,html.ringan *:after{animation:none!important}html.ringan #langit,html.ringan #aurora{display:none}
+</style>
+<script>
+(()=>{const S=window.sampulEl,P=$('profil'),ld=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const TEMA=[['bintang','Bintang'],['laut','Laut'],['senja','Senja'],['fajar','Fajar'],['rimba','Rimba']];let pilih=ld('sampul')||'bintang',foto=ld('sampulFoto');
+function pasang(){if(pilih=='foto'&&!foto)pilih='bintang';S.className='sampul s-'+pilih;S.style.setProperty('--foto',foto?`url(${foto})`:'none');const r=$('rsampul');if(r)r.firstChild.textContent='Sampul · '+(pilih=='foto'?'Foto sendiri':TEMA.find(t=>t[0]==pilih)[1])}
+document.body.insertAdjacentHTML('beforeend','<dialog id="psampul" class="lemb"><h2>Pilih sampul</h2><div class="pilihan" id="pgrid"></div><input id="sfile" type="file" accept="image/*" hidden><button class="tt" type="button" id="stutup">Selesai</button></dialog><dialog id="pkeg" class="lemb"><h2>Kegiatanku</h2><div id="kegisi"></div><button class="tt" type="button">Tutup</button></dialog><dialog id="pbantu" class="lemb"><h2>Bantuan</h2><div id="bantuisi"></div><button class="tt" type="button">Tutup</button></dialog>');
+function grid(){$('pgrid').innerHTML=TEMA.map(t=>`<button type="button" data-t="${t[0]}" class="${pilih==t[0]?'on':''}"><div class="sampul mini s-${t[0]}"><div class="lat"></div></div><span>${t[1]}</span></button>`).join('')+`<button type="button" data-t="foto" class="${pilih=='foto'?'on':''}">${foto?`<div class="sampul mini s-foto" style="--foto:url(${foto})"><div class="lat"></div></div>`:'<div class="tambah">+</div>'}<span>${foto?'Foto sendiri':'Foto dari galeri'}</span></button>`}
+$('pgrid').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t=='foto'&&(!foto||e.detail==0))return $('sfile').click();if(b.dataset.t=='foto'&&b.classList.contains('on'))return $('sfile').click();pilih=b.dataset.t;sv('sampul',pilih);pasang();grid();S.animate([{opacity:.4},{opacity:1}],{duration:400})};
+$('sfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=900;c.height=450;const g=c.getContext('2d'),r=Math.max(900/i.width,450/i.height),w=i.width*r,hh=i.height*r;g.drawImage(i,(900-w)/2,(450-hh)/2,w,hh);URL.revokeObjectURL(i.src);foto=c.toDataURL('image/jpeg',.78);pilih='foto';sv('sampulFoto',foto);sv('sampul','foto');pasang();grid()};i.onerror=()=>kabar('Foto tidak bisa dibaca.');i.src=URL.createObjectURL(f)};
+$('stutup').onclick=()=>$('psampul').close();
+// susun ulang menu profil menjadi kelompok
+const sv2=d=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='#5b5ce6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d="${d}"/></svg>`)}")`;
+const IK={foto:'M4 8h3l2-3h6l2 3h3v11H4zM12 11a3.500 3.500 0 100 7 3.500 3.500 0 000-7z',nama:'M4 20h4L19 9l-4-4L4 16z',keg:'M5 12l5 5 9-10',sam:'M3 5h18v14H3zM9 11a2 2 0 100-4 2 2 0 000 4zM21 16l-5-4-9 7',hemat:'M13 3L5 14h6l-1 7 8-11h-6z',getar:'M8 4h8v16H8zM4 8v8M20 8v8',info:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v6M12 7.500v.5',bantu:'M12 21a9 9 0 100-18 9 9 0 000 18zM9.500 9.500a2.500 2.500 0 114 2c-1 .7-1.500 1.200-1.500 2.500M12 17v.5',lock:'M5 11h14v9H5zM8 11V8a4 4 0 018 0v3'};
+const bar=(id,t,ik,fn)=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=t;b.style.setProperty('--ik',sv2(IK[ik]));if(fn)b.onclick=fn;return b};
+const sakel=(id,t,ik,kunci,mulai,fn)=>{const b=bar(id,t,ik);b.className='tog';b.setAttribute('role','switch');const set=v=>{b.setAttribute('aria-checked',v);sv(kunci,v?'1':'0')};set(mulai);b.onclick=()=>{set(b.getAttribute('aria-checked')!='true');fn(b.getAttribute('aria-checked')=='true')};return b};
+const gf=document.querySelector('.gfoto'),old=P.querySelector('.daftar'),pganti=$('pganti'),paksi=$('paksi');gf.style.setProperty('--ik',sv2(IK.foto));pganti.style.setProperty('--ik',sv2(IK.nama));paksi.style.setProperty('--ik',sv2(IK.lock));
+const kel=(j,...el)=>{const d=document.createElement('div');d.className='daftar';d.append(...el);return[Object.assign(document.createElement('p'),{className:'gj profgj',textContent:j}),d]};
+const ringan=ld('ringan')=='1',getarOff=ld('getar')=='0';document.documentElement.classList.toggle('ringan',ringan);window.getarMati=getarOff;
+const rsam=bar('rsampul','Sampul','sam',()=>{grid();$('psampul').showModal()}),
+rkeg=bar('rkeg','Kegiatanku','keg',()=>{const ya=A.filter(r=>ld('hadir:'+r[2])=='1');$('kegisi').innerHTML=ya.length?ya.map(r=>`<div class="kg"><div><b>${esc(r[2])}</b><small>${esc(r[0])} · ${esc(r[1])}</small></div><small>${esc(r[5])}</small></div>`).join(''):'<p>Belum ada. Buka Timeline, pilih Kehadiran &amp; catatan pada kegiatan, lalu tekan Ikut.</p>';$('pkeg').showModal()}),
+rtentang=bar('rtentang','Tentang IKDH','info',()=>{P.close();tentang()}),
+rbantu=bar('rbantu','Bantuan & tentang aplikasi','bantu',()=>{$('bantuisi').innerHTML=[['Cara memasang di layar utama','Android: buka di Chrome, tekan ⋮ lalu “Tambahkan ke layar utama”. iPhone: buka di Safari, tekan Bagikan lalu “Tambah ke Layar Utama”. Jangan buka dari dalam WhatsApp.'],['Data atau status belum berubah','Tutup aplikasi lalu buka lagi. Status hanya bisa diubah oleh pengurus, dan data diambil dari spreadsheet saat aplikasi dibuka.'],['Siapa yang melihat nama dan foto saya?','Nama saat masuk dicatat pengurus. Foto profil dan sampul hanya tersimpan di HP ini. Foto kegiatan dapat dilihat siapa saja yang punya tautan.'],['Aplikasi terasa berat','Aktifkan “Hemat efek” di Profil agar animasi dimatikan.'],['Versi','IKDH Bone 1.0 · periode 2026–2027']].map(x=>`<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('');$('pbantu').showModal()});
+old.replaceWith(...kel('Akun',gf,pganti,rkeg),...kel('Tampilan',rsam,sakel('rhemat','Hemat efek','hemat','ringan',ringan,v=>document.documentElement.classList.toggle('ringan',v)),sakel('rgetar','Getaran','getar','getar',!getarOff,v=>{window.getarMati=!v;if(v)navigator.vibrate?.(30)})),...kel('Informasi',rtentang,rbantu),...kel('Pengurus',paksi));
+P.querySelectorAll('.lemb .tt').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('.lemb .tt').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+if(navigator.vibrate){const v=navigator.vibrate.bind(navigator);navigator.vibrate=d=>window.getarMati?false:v(d)}
+pasang();new MutationObserver(pasang).observe(P,{attributes:true,attributeFilter:['open']})})();
+// kata motivasi di beranda
+(()=>{const K=[['Sesungguhnya beserta kesulitan ada kemudahan.','QS. Al-Insyirah: 6'],['Allah tidak membebani seseorang melainkan sesuai dengan kesanggupannya.','QS. Al-Baqarah: 286'],['Dan tolong-menolonglah kamu dalam mengerjakan kebajikan dan takwa.','QS. Al-Ma’idah: 2'],['Allah tidak mengubah keadaan suatu kaum sampai mereka mengubah keadaan diri mereka sendiri.','QS. Ar-Ra’d: 11'],['Dan bahwa manusia hanya memperoleh apa yang telah diusahakannya.','QS. An-Najm: 39'],['Apabila engkau telah membulatkan tekad, maka bertawakallah kepada Allah.','QS. Ali Imran: 159'],['Sesungguhnya orang-orang mukmin itu bersaudara.','QS. Al-Hujurat: 10'],['Allah akan mengangkat derajat orang-orang yang beriman dan orang-orang yang diberi ilmu.','QS. Al-Mujadilah: 11'],['Amalan yang paling dicintai Allah adalah yang dilakukan terus-menerus walaupun sedikit.','HR. Bukhari dan Muslim'],['Sesungguhnya setiap amalan tergantung pada niatnya.','HR. Bukhari dan Muslim'],['Tidak sempurna iman seseorang sampai ia mencintai saudaranya sebagaimana ia mencintai dirinya sendiri.','HR. Bukhari dan Muslim'],['Barangsiapa menempuh suatu jalan untuk mencari ilmu, Allah mudahkan baginya jalan menuju surga.','HR. Muslim'],['Kerja bersama membuat yang berat terasa ringan.','Semangat IKDH Bone'],['Langkah kecil yang rutin lebih jauh sampainya daripada lompatan yang sekali.','Semangat IKDH Bone'],['Rapikan niat, lalu mulai bergerak.','Semangat IKDH Bone']];
+const el=document.createElement('div');el.id='kata';el.setAttribute('aria-live','polite');$('next').after(el);let n=Math.floor(Math.random()*K.length),t;
+const spark='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.600L21 11l-6.600 2.400L12 20l-2.400-6.600L3 11l6.600-2.400z"/></svg>';
+function tampil(){const i=((n%K.length)+K.length)%K.length,k=K[i],tipe=k[1].startsWith('QS')?'Ayat':k[1].startsWith('HR')?'Hadits':'Semangat';el.dataset.w=i%5;
+el.innerHTML=`<div class="kt"><span class="kl">${spark}Kata hari ini</span><span class="kn">${i+1} / ${K.length}</span></div><q>${k[0].split(' ').map((w,j)=>`<span style="--i:${j}">${w}</span>`).join('')}</q><div class="kb2"><cite><i>${tipe}</i>${k[1]}</cite><span class="ak"><button type="button" data-a="wa" aria-label="Bagikan lewat WhatsApp">Bagikan</button><button type="button" data-a="next" aria-label="Kutipan berikutnya">›</button></span></div><div class="titik"><i class="on"></i></div>`}
+const maju=d=>{n+=d;tampil();putar()};
+function putar(){clearInterval(t);t=setInterval(()=>{if(!document.hidden&&document.body.dataset.hal!='isi'){n++;tampil()}},14000)}
+let x0=null;el.addEventListener('pointerdown',e=>{x0=e.clientX});
+el.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;const a=e.target.closest('[data-a]')?.dataset.a;
+if(Math.abs(dx)>45){navigator.vibrate?.(10);return maju(dx<0?1:-1)}
+if(a=='wa'){const k=K[((n%K.length)+K.length)%K.length];return window.open('https://wa.me/?text='+encodeURIComponent(`“${k[0]}”\n— ${k[1]}\n\nIKDH Bone`),'_blank','noopener')}
+maju(1)});
+el.addEventListener('pointercancel',()=>x0=null);
+tampil();putar()})();
 </script>
 </body></html>
