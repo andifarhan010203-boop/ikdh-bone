@@ -624,4 +624,30 @@ new MutationObserver(siap).observe($('stat'),{childList:true});siap()})();
 <style>#gel button{display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#fff 40%,#dbe4ff);border:3px solid #2f62e8;color:#14276b;box-shadow:inset 0 3px 8px #fff,inset 0 -6px 10px #2f62e833,0 6px 0 #1c3fa8,0 16px 30px #0007}
 #gel button span{line-height:0;margin-bottom:2px}#gel button.kena{background:linear-gradient(160deg,#fff,#c3d2ff);color:#14276b;box-shadow:0 0 0 6px #7ea2ff99,0 0 36px #7ea2ff}
 .busur{position:absolute;left:50%;bottom:62px;width:260px;height:150px;translate:-50% 0}.busur path{fill:none;stroke:#9db7ff;stroke-width:3;stroke-linecap:round;stroke-dasharray:2 10;animation:alir .8s linear infinite}@keyframes alir{to{stroke-dashoffset:-24}}</style>
+<script>
+(()=>{const tenang=matchMedia('(prefers-reduced-motion:reduce)').matches,pegas='cubic-bezier(.3,1.7,.45,1)';
+addEventListener('touchstart',()=>{},{passive:true}); // agar efek tekan jalan di iPhone
+// getar pendek dan lembut (hanya perangkat yang mendukung; iPhone tidak)
+if(navigator.vibrate){const asli=navigator.vibrate.bind(navigator);try{navigator.vibrate=d=>asli(d>=20?[8,50,14]:d>=12?9:5)}catch(x){}}
+function percik(el,n=14){if(tenang)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,induk=el.closest('dialog')||document.body;
+for(let i=0;i<n+2;i++){const s=document.createElement('i'),cincin=i>=n,a=i/n*6.283,j=r.width*.8+Math.random()*30;s.className=cincin?'gelombang':'bintang';s.style.cssText=`left:${x}px;top:${y}px;--w:${['#5b5ce6','#2f9bff','#ffb020'][i%3]}`;induk.append(s);
+s.animate(cincin?[{transform:'scale(.6)',opacity:.9},{transform:`scale(${2.2+(i-n)})`,opacity:0}]:[{transform:'scale(1.4)',opacity:1},{transform:`translate(${Math.cos(a)*j}px,${Math.sin(a)*j}px) scale(0) rotate(180deg)`,opacity:0}],{duration:700,delay:cincin?(i-n)*120:0,easing:'cubic-bezier(.15,.7,.3,1)',fill:'backwards'}).onfinish=()=>s.remove()}}
+// logo atas: berputar 3D, memercik, lalu membuka kilasan
+const logo=document.querySelector('header img');let sibuk=false;
+logo.onclick=()=>{if(sibuk)return;sibuk=true;navigator.vibrate?.(25);percik(logo,18);logo.animate([{transform:'perspective(400px) rotateY(0) scale(1)'},{transform:'perspective(400px) rotateY(180deg) scale(1.55)'},{transform:'perspective(400px) rotateY(360deg) scale(1)'}],{duration:tenang?1:750,easing:'ease-in-out'});setTimeout(()=>{sibuk=false;kilas()},tenang?0:550)};
+// menu: ikon melompat dan memercik
+addEventListener('click',e=>{const t=e.target.closest('#nav button,#bawah [data-go]:not(.tengah),#profil button');if(!t||tenang)return;const s=t.querySelector('span')||t;
+s.animate([{translate:'0 0',scale:1},{translate:'0 -12px',scale:1.3},{translate:'0 2px',scale:.92},{translate:'0 0',scale:1}],{duration:520,easing:'ease-out'});if(s!==t)percik(s,8)},true);
+// pindah halaman: isi masuk bergantian
+new MutationObserver(()=>{if(tenang)return;[...document.querySelector('main').children].filter(x=>x.offsetParent&&x.tagName!='HEADER').forEach((x,i)=>x.animate([{opacity:0,translate:'0 34px',scale:.96},{opacity:1,translate:'0 0',scale:1}],{duration:480,delay:i*55,easing:pegas,fill:'backwards'}))}).observe(document.body,{attributes:true,attributeFilter:['data-hal','data-v']})})();
+</script>
+<style>*{-webkit-tap-highlight-color:transparent!important}
+button,summary,.up,label,.aksi a,.ring,.ket,.total,header img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:focus:not(:focus-visible){outline:none!important}
+.riak{display:none!important}
+button,.up,.aksi a,summary,.total{transition:scale .4s cubic-bezier(.3,2.2,.4,1),filter .2s,background-color .2s!important}
+button:active,.up:active,.aksi a:active,summary:active,.total:active{transform:none;scale:.92;filter:brightness(1.08);transition-duration:.08s!important}
+#gel button{transition:transform .25s cubic-bezier(.2,.9,.3,1.6),scale .3s!important}
+.bintang,.gelombang{position:fixed;z-index:45;pointer-events:none;width:10px;height:10px;margin:-5px;background:var(--w);clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%)}
+.gelombang{width:56px;height:56px;margin:-28px;clip-path:none;background:none;border:2px solid var(--w);border-radius:50%}</style>
 </body></html>
