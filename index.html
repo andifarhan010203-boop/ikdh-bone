@@ -1,5 +1,5 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8">
-<title>Timeline IKDH Cabang Bone</title>
+<title>IKDH Bone</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#03152f">
 <meta name="claude:search" content="Viewer timeline kegiatan IKDH Cabang Bone periode Desember 2026 sampai November 2027. Lihat agenda per bulan, cari dan saring per divisi, serta kegiatan rutin dan progres. Bertema biru laut futuristik.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -144,7 +144,7 @@ nav button[data-m],#nav+*{}
 @keyframes naik{from{opacity:0;transform:perspective(700px) rotateX(25deg) translateY(80px)}}
 @keyframes ayun{50%{translate:0 -8px}}@keyframes putar{0%,100%{transform:rotateY(-18deg) rotateX(6deg)}50%{transform:rotateY(18deg) rotateX(-4deg) translateY(-10px)}}@keyframes muncul{from{rotate:-180deg;scale:.4}}
 @media(prefers-reduced-motion:reduce){.dalam{transform:none;opacity:1}}
-</style></head><body><dialog id="lihat"><img alt="Foto kegiatan"><button type="button">Tutup</button></dialog><div id="gerbang" role="dialog" aria-modal="true" aria-label="Pilih cara masuk"><div class="kartu"><div class="pentas"><i></i><i></i><i></i><i></i><img id="glogo" alt="Logo IKDH Cabang Bone"></div><h2>IKDH Cabang Bone</h2><p>Timeline kegiatan 2026–2027</p>
+</style></head><body><dialog id="lihat"><img alt="Foto kegiatan"><button type="button">Tutup</button></dialog><div id="gerbang" role="dialog" aria-modal="true" aria-label="Pilih cara masuk"><div class="kartu"><div class="pentas"><i></i><i></i><i></i><i></i><img id="glogo" alt="Logo IKDH Cabang Bone"></div><h2>IKDH Bone</h2><p>Ruang Kita Bersama</p>
 <div id="pilih"><input id="nama" maxlength="30" placeholder="Tulis nama panggilanmu" aria-label="Nama panggilan" autocomplete="nickname"><p id="galatNama" role="alert"></p><button type="button" class="utama" id="anggota">Masuk sebagai Anggota</button><button type="button" id="jadi">Masuk sebagai Pengurus</button></div>
 <button type="button" id="pasang">Pasang di layar utama</button><p id="cara" role="status"></p><button type="button" id="kembali" hidden>← Kembali ke aplikasi</button><form id="gform" hidden><input id="gpin" type="password" placeholder="PIN pengurus" aria-label="PIN pengurus" autocomplete="off"><p id="galat" role="alert"></p><button class="utama">Masuk</button><button type="button" id="balik">Kembali</button><button type="button" id="ganti">Ganti nama</button></form></div></div>
 <dialog id="tanya"><form method="dialog"><p id="tpesan"></p><input id="tisi" type="password" aria-label="PIN" autocomplete="off"><div><button class="utama" value="ya">Oke</button><button id="tbatal" value="tidak" formnovalidate>Batal</button></div></form></dialog><canvas id="sea" aria-hidden="true"></canvas><main>
@@ -186,7 +186,7 @@ function draw(){
  stat();
  const q=$('q').value.toLowerCase(),d=$('d').value;
  const ok=(r,div)=>r.join(' ').toLowerCase().includes(q)&&(!d||div.includes(d)||div=='Semua divisi');
- $('nav').innerHTML=[['timeline','Timeline'],['rutin','Rutin & insidental'],['progres','Progres'],['galeri','Galeri'],['kas','Kas']].map(([k,n])=>`<button data-v="${k}" aria-pressed="${view==k}">${n}</button>`).join('');
+ $('nav').innerHTML=[['timeline','Timeline'],['rutin','Rutin & insidental'],['progres','Progres'],['galeri','Galeri'],['kas','Kas'],['dok','Dokumen']].map(([k,n])=>`<button data-v="${k}" aria-pressed="${view==k}">${n}</button>`).join('');
  window.peta&&peta(q,ok);
  $('tools').hidden=view=='progres'||view=='galeri';let h='';
  if(view=='galeri'){h=galeri()}else if(view=='timeline'){
@@ -280,12 +280,13 @@ const svg=x=>`<svg viewBox="0 0 48 48" width="44" height="44">${x}</svg>`;
 const kotak=(x,y,w,h,r,c)=>`<rect x="${x}" y="${y+3}" width="${w}" height="${h}" rx="${r}" fill="#0a2f7a" opacity=".35"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#${c})"/>`;
 document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+[['biru','#6cc0ff','#1450d8'],['putih','#ffffff','#cfdcf7'],['hijau','#7df0a8','#0f9d58'],['emas','#ffe08a','#f08a00']].map(([i,a,b])=>`<linearGradient id="${i}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('')+'</defs></svg>');
 const ikon={
+dok:'',
 kas:svg(kotak(5,11,38,30,8,'hijau')+kotak(26,20,18,13,5,'putih')+'<circle cx="33" cy="26" r="3" fill="url(#emas)"/>'),
 timeline:svg(kotak(6,8,36,34,8,'putih')+'<path d="M6 19v-3q0-8 8-8h20q8 0 8 8v3z" fill="url(#biru)"/>'+[14,24,34].map(x=>`<circle cx="${x}" cy="26" r="3" fill="url(#biru)"/><circle cx="${x}" cy="35" r="3" fill="url(#${x==24?'emas':'biru'})"/>`).join('')+kotak(13,4,5,9,2.5,'emas')+kotak(30,4,5,9,2.5,'emas')),
 rutin:svg(kotak(5,5,38,38,13,'biru')+'<g fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 23q0-9 10-9h9m-4-5 5 5-5 5M34 25q0 9-10 9h-9m4-5-5 5 5 5"/></g>'),
 progres:svg(kotak(5,24,10,18,4,'emas')+kotak(19,14,10,28,4,'hijau')+kotak(33,5,10,37,4,'biru')),
 galeri:svg(kotak(5,8,38,32,8,'biru')+'<rect x="10" y="13" width="28" height="22" rx="4" fill="url(#putih)"/><circle cx="30" cy="20" r="4" fill="url(#emas)"/><path d="m11 34 10-13 7 9 4-4 6 8z" fill="url(#hijau)"/>')},
-nama={timeline:'Timeline',rutin:'Rutin',progres:'Progres',galeri:'Galeri',kas:'Kas'};
+nama={timeline:'Timeline',rutin:'Rutin',progres:'Progres',galeri:'Galeri',kas:'Kas',dok:'Dokumen'};
 function hias(){$('nav').querySelectorAll('button').forEach(b=>{if(!b.querySelector('span'))b.innerHTML=`<span aria-hidden="true">${ikon[b.dataset.v]}</span>${nama[b.dataset.v]}`})}
 new MutationObserver(hias).observe($('nav'),{childList:true});hias();
 document.body.insertAdjacentHTML('beforeend','<div id="bawah"><button data-go="atas"><span>🏠</span>Beranda</button><button data-go="cari"><span>🔍</span>Cari</button><button class="tengah" data-go="tentang" aria-label="Tentang IKDH"><img alt=""></button><button data-go="galeri"><span>🖼️</span>Galeri</button><button data-go="akun"><span>👤</span>Profil</button></div>');
@@ -378,7 +379,7 @@ let namaku='',sudahMasuk=false;const dicatat=new Set();
 try{namaku=localStorage.getItem('nama')||''}catch(e){}
 $('nama').value=namaku;
 function sapa(){const j=new Date().getHours(),w=j<11?'pagi':j<15?'siang':j<18?'sore':'malam',peran=document.body.classList.contains('admin')?'Pengurus':'Anggota';
-document.querySelector('header b').dataset.sapa=`Selamat ${w}, ${namaku||peran}`;document.querySelector('header small').textContent=`${peran} · IKDH Cabang Bone`}
+document.querySelector('header b').dataset.sapa=`Selamat ${w}, ${namaku||peran}`;document.querySelector('header small').textContent=`${peran} · IKDH Bone`}
 function ambilNama(){const v=$('nama').value.trim();if(!v){gerbang(false);$('galatNama').textContent='Tulis namamu dulu, ya.';$('nama').focus();return false}namaku=v;$('galatNama').textContent='';try{localStorage.setItem('nama',v)}catch(e){}return true}
 function masukApp(){sudahMasuk=true;tutup();sapa();const peran=document.body.classList.contains('admin')?'Pengurus':'Anggota';
 if(API_URL&&!dicatat.has(namaku+peran)){dicatat.add(namaku+peran);fetch(API_URL,{method:'POST',body:JSON.stringify({catat:true,nama:namaku,peran})}).catch(()=>{})}}
@@ -578,7 +579,7 @@ if(/FBAN|FBAV|Instagram|Line\/|TikTok|; wv\)/i.test(navigator.userAgent)){$('pas
 .box,article,.stat,.clock div{backdrop-filter:none}article,.next,.stat{transition:none}.dalam{transform:none;opacity:1}}</style>
 <script>
 (()=>{const g=d=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const I={rutin:'M4 11a8 8 0 0114-5l2 2V3M20 13a8 8 0 01-14 5l-2-2v5',progres:'M5 21V11M12 21V4M19 21v-7',galeri:'M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4'};
+const I={dok:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',rutin:'M4 11a8 8 0 0114-5l2 2V3M20 13a8 8 0 01-14 5l-2-2v5',progres:'M5 21V11M12 21V4M19 21v-7',galeri:'M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4'};
 const rapi=()=>$('nav').querySelectorAll('button').forEach(b=>{const s=b.querySelector('span');if(s&&I[b.dataset.v]&&!s.dataset.g){s.dataset.g=1;s.innerHTML=g(I[b.dataset.v])}});
 new MutationObserver(rapi).observe($('nav'),{childList:true,subtree:true});rapi();
 $('bawah').innerHTML=[['atas','Beranda','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],['timeline','Timeline','M4 6h16v15H4zM4 10h16M8 3v5M16 3v5'],['tentang'],['kas','Kas','M3 7h18v12H3zM3 7l13-4v4M16 13h2'],['akun','Profil','M12 3a4 4 0 100 8 4 4 0 000-8zM4 21q0-7 8-7t8 7']].map(([k,n,d])=>n?`<button type="button" data-go="${k}"><span>${g(d)}</span>${n}</button>`:'<i class="celah"></i>').join('');
@@ -589,7 +590,7 @@ function hal(isi){const d=document.body.dataset;if(isi&&d.hal!='isi')history.pus
 $('bawah').querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('aktif',b.dataset.go==(isi?(view=='timeline'?'timeline':''):'atas')));scrollTo(0,0);if(isi&&view=='timeline')draw()}
 addEventListener('popstate',()=>hal(false));
 $('bawah').onclick=e=>{const k=e.target.closest('[data-go]')?.dataset.go;if(!k||k=='tentang')return;if(k=='akun')return $('masuk').click();if(k=='kas')return $('nav').querySelector('[data-v=kas]').click();if(k=='atas')return hal(false);view='timeline';month=null;st='';draw();hal(true)};
-document.addEventListener('click',e=>{const t=e.target.closest('#nav [data-v],#stat [data-s],#next');if(!t)return;if(t.id=='next'){view='timeline';month=null;st='';draw()}setTimeout(()=>hal(true))},true);
+document.addEventListener('click',e=>{const t=e.target.closest('#nav [data-v],#stat [data-s],#next');if(!t||t.dataset.v=='kas'||t.dataset.v=='dok')return;if(t.id=='next'){view='timeline';month=null;st='';draw()}setTimeout(()=>hal(true))},true);
 const cap=()=>$('cap').textContent=window.diambil?'Data terakhir diambil pukul '+diambil.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'Menampilkan data awal, belum tersambung ke spreadsheet';
 new MutationObserver(cap).observe($('muat'),{attributes:true});cap();hal(false);
 // petunjuk sekali saja
@@ -650,4 +651,30 @@ button:active,.up:active,.aksi a:active,summary:active,.total:active{transform:n
 #gel button{transition:transform .25s cubic-bezier(.2,.9,.3,1.6),scale .3s!important}
 .bintang,.gelombang{position:fixed;z-index:45;pointer-events:none;width:10px;height:10px;margin:-5px;background:var(--w);clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%)}
 .gelombang{width:56px;height:56px;margin:-28px;clip-path:none;background:none;border:2px solid var(--w);border-radius:50%}</style>
+<script>
+(()=>{document.body.insertAdjacentHTML('beforeend','<dialog id="lembar"><div id="lisi"></div><form method="dialog"><button class="rtutup">Tutup</button></form></dialog>');
+const L=$('lembar'),I=$('lisi'),buka=t=>{I.innerHTML=t;if(!L.open)L.showModal()};
+async function hadir(k,o={}){const adm=document.body.classList.contains('admin');
+if(!API_URL)return buka('<p>Penyimpanan belum tersambung.</p>');buka(`<h2>${esc(k)}</h2><p>Memuat…</p>`);
+try{const j=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({hadir:'lihat',kegiatan:k,pin:adm?pin:'',...o})})).json();
+if(!j.ok)return buka(`<p>${esc(j.pesan)}</p>`);if(j.ikut===undefined)return buka('<p>Apps Script belum diperbarui.</p>');
+let pilih='';try{pilih=localStorage.getItem('hadir:'+k)||''}catch(e){}
+buka(`<h2>${esc(k)}</h2><div class="dua"><div><b>${j.ikut}</b>ikut</div><div><b>${j.tidak}</b>tidak ikut</div></div>
+<p>Kamu, ${esc(namaku)}, akan ikut?</p><div class="yt"><button type="button" data-ikut="1" class="${pilih=='1'?'on':''}">Ikut</button><button type="button" data-ikut="0" class="${pilih=='0'?'on':''}">Tidak ikut</button></div>
+${adm?`<h3>Daftar hadir</h3><p>${j.daftar.map(x=>`${esc(x[0])} — ${esc(x[1])}`).join('<br>')||'Belum ada yang mengisi.'}</p><form id="fcat"><input id="fpj" maxlength="60" placeholder="Penanggung jawab" aria-label="Penanggung jawab" value="${esc(j.pj)}"><textarea id="fhasil" rows="4" maxlength="600" placeholder="Catatan hasil kegiatan" aria-label="Catatan hasil">${esc(j.hasil)}</textarea><button class="rtutup">Simpan catatan</button></form>`
+:`<h3>Penanggung jawab</h3><p>${esc(j.pj)||'Belum ditentukan'}</p><h3>Catatan hasil</h3><p>${esc(j.hasil)||'Belum ada'}</p>`}`);
+I.querySelectorAll('[data-ikut]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('hadir:'+k,b.dataset.ikut)}catch(e){}hadir(k,{hadir:'kirim',nama:namaku,ikut:b.dataset.ikut=='1'})});
+if(adm)$('fcat').onsubmit=e=>{e.preventDefault();hadir(k,{hadir:'catatan',pj:$('fpj').value,hasil:$('fhasil').value})}}
+catch(e){buka('<p>Tidak bisa terhubung. Periksa koneksi.</p>')}}
+async function dokumen(){buka('<h2>Dokumen</h2><p>Memuat…</p>');let d=[];try{d=baris(await ambil('Dokumen'),'Judul',2)}catch(e){}
+buka('<h2>Dokumen</h2>'+(d.filter(r=>/^https:\/\//.test(r[1])).map(r=>`<a class="dok" href="${esc(r[1])}" target="_blank" rel="noopener">${esc(r[0])} ›</a>`).join('')||'<p>Belum ada dokumen. Pengurus dapat menambahkannya di tab “Dokumen” pada spreadsheet.</p>'))}
+addEventListener('click',e=>{if(e.target.closest('[data-v=dok]')){e.stopImmediatePropagation();dokumen();return}const t=e.target.closest('[data-hadir]');if(t)hadir(t.dataset.hadir)},true);
+const tombol=()=>$('out').querySelectorAll('article').forEach(a=>{const k=a.querySelector('h3').textContent;if(a.querySelector('.step')&&!a.querySelector('[data-hadir]')){const b=document.createElement('button');b.type='button';b.className='bhadir';b.dataset.hadir=k;b.textContent='Kehadiran & catatan';a.append(b)}});
+new MutationObserver(tombol).observe($('out'),{childList:true});tombol()})();
+</script>
+<style>#nav{grid-template-columns:repeat(4,1fr)!important}.bhadir{width:100%;margin-top:8px;padding:10px;border:0;border-radius:12px;color:#fff;font-size:13px;background:linear-gradient(90deg,#1b1d52,#4b3fd6)}
+#lembar{width:min(380px,92vw);max-height:88vh;padding:22px;border:0;border-radius:30px;text-align:center;background:var(--card);color:var(--ink);box-shadow:0 30px 60px #0007}#lembar[open]{animation:naik .5s}#lembar::backdrop{background:#14143caa}#lembar h2{font-size:19px}
+.yt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.yt button{padding:13px;border:2px solid var(--line);border-radius:99px;background:none;color:var(--ink)}.yt .on{background:#22c58b;border-color:#22c58b;color:#052e1f;font-weight:700}
+#fcat input,#fcat textarea{display:block;width:100%;margin-top:8px;padding:11px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.dok{display:block;margin:10px 0;padding:14px;border-radius:16px;background:#5b5ce61a;color:var(--ink);text-decoration:none;text-align:left}</style>
 </body></html>
