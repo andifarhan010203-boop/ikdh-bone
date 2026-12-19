@@ -408,7 +408,7 @@ $('ganti').onclick=()=>{gerbang(false);$('nama').select()};
 if(namaku){const g=$('gerbang'),p=document.createElement('p');p.id='halo';sapa();p.textContent=document.querySelector('header b').dataset.sapa;$('pilih').before(p);g.classList.add('sapaan');
 const apk=document.documentElement.classList.contains('apk');
 setTimeout(()=>{if(!$('gform').hidden){document.documentElement.classList.remove('lama');g.classList.remove('sapaan');p.remove();return}
-if(apk){g.classList.add('pudar');setTimeout(()=>{document.documentElement.classList.remove('lama');g.classList.remove('sapaan','pudar');p.remove();masukApp()},480)}else{document.documentElement.classList.remove('lama');g.classList.remove('sapaan');p.remove();masukApp()}},apk?1700:1500)}
+if(apk){document.documentElement.classList.remove('lama');g.classList.remove('sapaan');p.remove();masukApp()}else{document.documentElement.classList.remove('lama');g.classList.remove('sapaan');p.remove();masukApp()}},apk?0:1500)}
 new MutationObserver(()=>{$('kembali').hidden=!sudahMasuk}).observe($('gerbang'),{attributes:true});
 new MutationObserver(sapa).observe(document.body,{attributes:true,attributeFilter:['class']});sapa();
 const tenang=matchMedia('(prefers-reduced-motion:reduce)');
@@ -1154,4 +1154,5 @@ html.lama:not(.apk) #gerbang #glogo{width:130px}
 html.apk.lama #gerbang #glogo{width:150px;padding:0;background:none;box-shadow:none;animation:napasl 1.6s ease-in-out infinite;filter:drop-shadow(0 0 24px #4f8cffaa)}
 @keyframes napasl{50%{transform:scale(1.06)}}
 </style>
+<style>html.apk.lama #gerbang{display:none!important}</style>
 </body></html>
