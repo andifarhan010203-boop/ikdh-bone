@@ -1455,13 +1455,20 @@ const isi=()=>{const d=new Date(),p=Math.min(4,Math.ceil(d.getDate()/7)),bulan=B
  const baris=r=>{const t=tg(r[2]),w=wk(r[1]),jam=(typeof JAM!='undefined'&&JAM[r[2]])||'',tmp=(typeof TEMPAT!='undefined'&&TEMPAT[r[2]])||'',dv=String(r[3]).split(', ').filter(Boolean),st=r[5]=='Berjalan'?'b':'k';
   const lc=t?`<span class="bd"><small>${BLN[t.getUTCMonth()]}</small><b>${t.getUTCDate()}</b></span>`:`<span class="bd"><small>Pekan</small><b>${w?(w[0]==w[1]?w[0]:w[0]+'–'+w[1]):'·'}</b></span>`;
   const meta=[jam&&jam+' WITA',tmp].filter(Boolean).join(' · '),dvt=dv.slice(0,2).join(', ')+(dv.length>2?' +'+(dv.length-2):'');
-  return `<div class="ba ${st}">${lc}<span class="bi"><b>${e2(r[2])}</b><small>${e2(dvt+(meta?' · '+meta:''))}</small></span><span class="sc ${st}">${e2(r[5])}</span></div>`};
+  return `<button type="button" class="ba ${st}" data-ke="timeline" data-kg="${e2(r[2])}" aria-label="Buka ${e2(r[2])} di Timeline">${lc}<span class="bi"><b>${e2(r[2])}</b><small>${e2(dvt+(meta?' · '+meta:''))}</small></span><span class="sc ${st}">${e2(r[5])}</span><span class="go" aria-hidden="true">›</span></button>`};
  const ubin=r=>{const n=hit(r),t=targ(r[0]),pr=Math.min(100,Math.round(n/t*100)),c=n>=t?'s':n?'b':'k',col={s:'#16a47a',b:'#e0a100',k:'#8a8fd6'}[c],lb={s:'Terpenuhi',b:'Berjalan',k:'Belum bulan ini'}[c];
-  return `<div class="ub ${c}"><span class="rg" role="img" aria-label="${n} dari ${t}" style="--p:${pr};--c:${col}"><b>${n}/${t}</b></span><span class="un">${e2(r[0])}</span><small>${lb}</small></div>`};
+  return `<button type="button" class="ub ${c}" data-ke="rutin" data-kg="${e2(r[0])}" aria-label="${e2(r[0])}: ${n} dari ${t}. Buka di Kegiatan rutin"><span class="rg" style="--p:${pr};--c:${col}"><b>${n}/${t}</b></span><span class="un">${e2(r[0])}</span><small>${lb}</small></button>`};
  const ok=rt.filter(r=>hit(r)>=targ(r[0])).length;
  el.innerHTML=`<div class="bk bag"><div class="bh"><span class="bic">${IK.k}</span><span class="bt"><h3>Agenda pekan ini</h3><small>Pekan ${p} · ${BULAN[d.getMonth()]} ${d.getFullYear()}</small></span>${semua.length?`<span class="cnt" aria-label="${semua.length} agenda">${semua.length}</span>`:''}</div>${ag.length?ag.map(baris).join(''):'<div class="kos"><span aria-hidden="true">🗓️</span><b>Pekan ini belum ada agenda</b><small>Kegiatan berikutnya bisa dilihat di Timeline.</small></div>'}<button type="button" class="ln" data-go="timeline">Buka Timeline →</button></div>`
  +(rt.length?`<div class="bk bru"><div class="bh"><span class="bic r">${IK.r}</span><span class="bt"><h3>Rutin bulan ini</h3><small>${BULAN[d.getMonth()]} ${d.getFullYear()} · ${ok} dari ${rt.length} terpenuhi</small></span></div><div class="ug">${rt.map(ubin).join('')}</div><button type="button" class="ln" data-go="rutin">Lihat semua rutin →</button></div>`:'')};
-el.onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=b.dataset.go=='rutin'?$('nav').querySelector('[data-v=rutin]'):document.querySelector('#bawah [data-go=timeline]');if(t)t.click()};
+// ketuk agenda/rutin: buka halamannya, hapus filter yang bisa menyembunyikan kartu, gulir ke kartu itu dan beri sorotan
+const ke=(v,k)=>{const t=v=='rutin'?$('nav').querySelector('[data-v=rutin]'):document.querySelector('#bawah [data-go=timeline]');if(!t)return;
+ if(k){$('q').value='';$('d').value=''}
+ t.click();if(!k)return;
+ let n=0;const cari=()=>{const a=[...$('out').querySelectorAll('article')].find(x=>(x.querySelector('h3')||{}).textContent==k);
+  if(a){a.scrollIntoView({behavior:'smooth',block:'center'});a.classList.add('sorot');setTimeout(()=>a.classList.remove('sorot'),2800)}else if(++n<12)setTimeout(cari,120)};
+ setTimeout(cari,200)};
+el.onclick=e=>{const b=e.target.closest('[data-ke],[data-go]');if(!b)return;if(b.dataset.ke)return ke(b.dataset.ke,b.dataset.kg);ke(b.dataset.go)};
 isi();setTimeout(isi,1500);setTimeout(isi,4500);
 new MutationObserver(isi).observe($('stat'),{childList:true});
 new MutationObserver(isi).observe(document.body,{attributes:true,attributeFilter:['data-hal']});
@@ -1481,5 +1488,23 @@ body:not(.admin) .px,body:not(.admin) .rcepat{display:none!important}
 .rcepat input[type=date]{flex:1;min-width:0;min-height:44px}
 .rcepat .up{margin:0;white-space:nowrap}
 .hsesi{margin-top:14px;color:#b3261e!important}
+</style>
+<style>
+/* kartu Beranda yang bisa ditekan */
+#bx button.ba,#bx button.ub{font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,box-shadow .12s}
+#bx button.ba{width:100%;border-top:0;border-right:0;border-bottom:0}
+#bx button.ba:active,#bx button.ub:active{transform:scale(.985)}
+#bx button.ub{width:100%;text-align:center}
+#bx .go{flex:none;font-size:22px;line-height:1;color:var(--mut);margin-left:-2px}
+article.sorot{animation:sorot 2.6s ease-out}
+@keyframes sorot{0%,65%{box-shadow:0 0 0 3px #7a5cff,0 0 30px #7a5cff99}100%{box-shadow:0 0 0 0 #7a5cff00}}
+@media(prefers-reduced-motion:reduce){article.sorot{animation:none;outline:3px solid #7a5cff}}
+/* MODE MALAM: tombol status yang sedang menyala harus jelas terlihat.
+   (aturan umum "html.malam :is(...)" berbobot tinggi sehingga sebelumnya menimpa warna dan latar tombol yang aktif) */
+html.malam .step button:not(.now){color:var(--mut)!important;opacity:.9}
+html.malam .step button.now{--k:#ffd27a;font-weight:700;border:2px solid #ffd27a!important;border-color:var(--k)!important;color:#ffd27a!important;color:var(--k)!important;background:#3a3470!important;background:color-mix(in srgb,var(--k) 20%,#181b3d)!important;box-shadow:0 0 0 3px #ffffff1a,0 0 18px #ffffff40!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--k) 28%,transparent),0 0 18px color-mix(in srgb,var(--k) 50%,transparent)!important}
+html.malam .step button.Berjalan.now{--k:#9fb4ff}
+html.malam .step button.Selesai.now{--k:#5fe3ac}
+body.admin .step button.now::after{content:" ✓";font-weight:800}
 </style>
 </body></html>
