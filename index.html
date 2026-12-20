@@ -256,7 +256,14 @@ function galeri(){const x=A.filter(r=>(FOTO[r[2]]||[]).length);return x.length?'
 async function muatFoto(){if(!SHEET_ID)return;try{const rr=baris(await ambil('Foto'),'Kegiatan',2);Object.keys(FOTO).forEach(x=>delete FOTO[x]);rr.forEach(([k,id])=>(FOTO[k]=FOTO[k]||[]).push(id));try{localStorage.setItem('cacheFoto',JSON.stringify(FOTO))}catch(e){}draw()}catch(e){}}
 async function masukPengurus(p){
 if(API_URL){try{const j=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({pin:p,cek:true})})).json();if(!j.ok)return j.pesan}catch(e){return 'Tidak bisa memeriksa PIN. Periksa koneksi.'}}
-pin=p;document.body.classList.add('admin');$('masuk').textContent='🔓 Keluar';return ''}
+pin=p;document.body.classList.add('admin');$('masuk').textContent='🔓 Keluar';try{localStorage.setItem('sesiPengurus',JSON.stringify({p,t:Date.now()}))}catch(e){}return ''}
+// pulihkan mode pengurus setelah refresh (berlaku 12 jam sejak terakhir dipakai; Keluar menghapusnya)
+(()=>{const lupa=()=>{try{localStorage.removeItem('sesiPengurus')}catch(e){}};
+try{const o=JSON.parse(localStorage.getItem('sesiPengurus')||'null');if(!o||!o.p||!(Date.now()-o.t<12*36e5)){lupa();return}
+pin=o.p;document.body.classList.add('admin');
+if(API_URL)fetch(API_URL,{method:'POST',body:JSON.stringify({pin:o.p,cek:true})}).then(r=>r.json()).then(j=>{
+if(j.ok){try{localStorage.setItem('sesiPengurus',JSON.stringify({p:o.p,t:Date.now()}))}catch(e){}}
+else if(j.pesan=='PIN salah'){lupa();pin='';document.body.classList.remove('admin')}}).catch(()=>{})}catch(e){lupa()}})();
 function gerbang(form){$('gerbang').hidden=false;document.body.style.overflow='hidden';document.querySelector('main').inert=true;$('pilih').hidden=form;$('gform').hidden=!form;$('galat').textContent='';$('gpin').value='';if(form)$('gpin').focus()}
 function tutup(){$('gerbang').hidden=true;document.body.style.overflow='';document.querySelector('main').inert=false}
 $('glogo').src=document.querySelector('header img').src;
@@ -268,7 +275,7 @@ addEventListener('appinstalled',()=>{$('pasang').hidden=true;$('cara').textConte
 $('pasang').onclick=async()=>{if(undangan){undangan.prompt();undangan=null;return}
 $('cara').textContent=/iphone|ipad/i.test(navigator.userAgent)?'Buka di Safari, tekan tombol Bagikan, lalu pilih "Tambah ke Layar Utama".':'Tekan menu ⋮ di Chrome, lalu pilih "Tambahkan ke layar utama" atau "Instal aplikasi".'};
 $('gform').onsubmit=async e=>{e.preventDefault();const p=$('gpin').value;if(!p)return;$('galat').textContent='Memeriksa…';const x=await masukPengurus(p);if(x)$('galat').textContent=x;else tutup()};
-$('masuk').onclick=()=>{if(document.body.classList.contains('admin')){pin='';document.body.classList.remove('admin');$('masuk').textContent='🔒 Pengurus';gerbang(false)}else gerbang(true)};
+$('masuk').onclick=()=>{if(document.body.classList.contains('admin')){pin='';try{localStorage.removeItem('sesiPengurus')}catch(e){}document.body.classList.remove('admin');$('masuk').textContent='🔒 Pengurus';gerbang(false)}else gerbang(true)};
 gerbang(false);
 document.addEventListener('click',e=>{const a=e.target.closest('.f a');if(!a)return;e.preventDefault();const d=$('lihat');d.querySelector('img').src=a.querySelector('img').src.replace('sz=w300','sz=w1600');d.showModal()});
 $('lihat').onclick=e=>{if(e.target.tagName!='IMG')$('lihat').close()};
@@ -434,7 +441,7 @@ function peranUI(){const a=admin();$('masuk').textContent=a?'🔓 Pengurus':'�
 $('masuk').onclick=()=>{const a=admin();$('pava').textContent=(namaku||'?')[0].toUpperCase();$('pnama').textContent=namaku||'Tamu';$('pperan').textContent=a?'Pengurus':'Anggota';
 $('pket').textContent=a?'Kamu bisa mengubah status, mengunggah, dan menghapus foto.':'Kamu bisa melihat agenda, status, dan galeri kegiatan.';
 $('paksi').textContent=a?'Keluar dari mode pengurus':'Masuk sebagai Pengurus';$('profil').showModal()};
-$('paksi').onclick=()=>{$('profil').close();if(admin()){pin='';document.body.classList.remove('admin')}else gerbang(true)};
+$('paksi').onclick=()=>{$('profil').close();if(admin()){pin='';try{localStorage.removeItem('sesiPengurus')}catch(e){}document.body.classList.remove('admin')}else gerbang(true)};
 $('pganti').onclick=()=>{$('profil').close();gerbang(false);$('nama').select()};
 $('ptutup').onclick=()=>$('profil').close();
 new MutationObserver(peranUI).observe(document.body,{attributes:true,attributeFilter:['class']});peranUI();
@@ -933,7 +940,7 @@ K.push(
 ['Seorang mukmin bagi mukmin lainnya bagaikan bangunan yang saling menguatkan.','HR. Bukhari dan Muslim'],
 ['Beri aku sepuluh pemuda, niscaya akan kuguncangkan dunia.','Ir. Soekarno'],
 ['Ing ngarsa sung tuladha, ing madya mangun karsa, tut wuri handayani.','Ki Hajar Dewantara'],
-['Habis gelap terbitlah terang.','R.A. Kartini'],
+['Habis gelap terbitlah terang.','Judul kumpulan surat R.A. Kartini'],
 ['Kurang cerdas dapat diperbaiki dengan belajar, kurang cakap dengan pengalaman. Tidak jujur sulit diperbaiki.','Mohammad Hatta'],
 ['Kalau hidup sekadar hidup, babi di hutan pun hidup. Kalau bekerja sekadar bekerja, kera pun bekerja.','Buya Hamka'],
 ['Barangsiapa tidak merasakan pahitnya belajar sesaat, ia akan menelan hinanya kebodohan sepanjang hidupnya.','Imam asy-Syafi’i'],
@@ -941,7 +948,24 @@ K.push(
 ['Sendirian kita hanya bisa berbuat sedikit, bersama kita bisa berbuat banyak.','Helen Keller'],
 ['Yang terpenting adalah tidak berhenti bertanya.','Albert Einstein'],
 ['Satu tugas yang selesai hari ini lebih berharga daripada seribu rencana besok.','Semangat IKDH Bone'],
-['Organisasi kuat bukan karena yang paling pintar, tetapi karena yang saling menjaga.','Semangat IKDH Bone']);
+['Organisasi kuat bukan karena yang paling pintar, tetapi karena yang saling menjaga.','Semangat IKDH Bone'],
+['Ilmu lebih baik daripada harta. Ilmu menjagamu, sedangkan hartalah yang harus kamu jaga.','Imam Ali bin Abi Thalib, Nahjul Balaghah'],
+['Tidak ada kekayaan seperti akal, tidak ada kemiskinan seperti kebodohan, tidak ada warisan seperti adab, dan tidak ada sandaran seperti musyawarah.','Imam Ali bin Abi Thalib, Nahjul Balaghah'],
+['Orang bijak berpikir sebelum berbicara, sedangkan orang bodoh berbicara sebelum berpikir.','Imam Ali bin Abi Thalib, Nahjul Balaghah'],
+['Dosa yang membuatmu menyesal lebih disukai Allah daripada kebaikan yang membuatmu merasa bangga diri.','Imam Ali bin Abi Thalib, Nahjul Balaghah'],
+['Kegelapan tidak dapat mengusir kegelapan; hanya cahaya yang bisa. Kebencian tidak dapat mengusir kebencian; hanya cinta yang bisa.','Martin Luther King Jr.'],
+['Selalu ada waktu yang tepat untuk melakukan hal yang benar.','Martin Luther King Jr.'],
+['Imajinasi lebih penting daripada pengetahuan.','Albert Einstein'],
+['Kejeniusan adalah satu persen ilham dan sembilan puluh sembilan persen keringat.','Thomas Alva Edison'],
+['Perjalanan seribu mil dimulai dari satu langkah.','Lao Tzu'],
+['Seorang terpelajar harus sudah berlaku adil sejak dalam pikiran, apalagi dalam perbuatan.','Pramoedya Ananta Toer, Bumi Manusia'],
+['Hanya dengan kerja keras dan tidak mudah menyerah, rahmat Tuhan akan mudah datang.','Pepatah Bugis: Resopa temmangingngi namalomo naletei pammase Dewata'],
+['Saling memanusiakan, saling memuliakan, dan saling mengingatkan.','Nilai Bugis: Sipakatau, sipakalebbi, sipakainge'],
+['Setiap orang menjadi guru, setiap rumah menjadi sekolah.','Ki Hajar Dewantara'],
+['Jangan sekali-kali meninggalkan sejarah.','Ir. Soekarno'],
+['Betapa menakjubkan bahwa tak seorang pun perlu menunggu sesaat pun untuk mulai memperbaiki dunia.','Anne Frank'],
+['Satu anak, satu guru, satu buku, dan satu pena dapat mengubah dunia.','Malala Yousafzai'],
+['Meski dunia penuh dengan penderitaan, dunia juga penuh dengan upaya mengatasinya.','Helen Keller']);
 for(let i=K.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[K[i],K[j]]=[K[j],K[i]]}
 const el=document.createElement('div');el.id='kata';el.setAttribute('aria-live','polite');const dlg=document.createElement('dialog');dlg.id='kdlg';dlg.append(el);document.body.append(dlg);dlg.addEventListener('click',e=>{if(e.target==dlg)dlg.close()});
 const st=document.createElement('button');st.id='kstrip';st.type='button';st.setAttribute('aria-label','Buka kata hari ini');document.querySelector('header').after(st);st.onclick=()=>{dlg.showModal()};
