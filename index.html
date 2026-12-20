@@ -451,7 +451,7 @@ $('pnama').insertAdjacentHTML('beforebegin','<label class="gfoto">Ganti foto<inp
 function avatar(){const a=$('pava');if(foto0){a.textContent='';a.style.backgroundImage=`url(${foto0})`}else{a.style.backgroundImage='';a.textContent=(namaku||'?')[0].toUpperCase()}
 const ikonP=document.querySelector('[data-go=akun] span');if(foto0)ikonP.innerHTML=`<img class="mini" alt="" src="${foto0}">`}
 new MutationObserver(avatar).observe($('profil'),{attributes:true});avatar();
-$('pfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const d=await potong(f,1,1,400);if(!d)return;foto0=d;try{localStorage.setItem('fotoProfil',foto0)}catch(x){}avatar()};
+$('pfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const d=await potong(f,1,1,800);if(!d)return;foto0=d;try{localStorage.setItem('fotoProfil',foto0)}catch(x){}avatar()};
 // logo atas: kartu "Sekilas hari ini"
 document.body.insertAdjacentHTML('beforeend','<dialog id="kilas" aria-label="Sekilas hari ini"><div id="kisik"></div><form method="dialog"><button class="utama">Tutup</button></form></dialog>');
 const logo=document.querySelector('header img');logo.tabIndex=0;logo.setAttribute('role','button');logo.setAttribute('aria-label','Sekilas hari ini');
@@ -913,7 +913,7 @@ const ringan=ld('ringan')=='1',getarOff=ld('getar')=='0';document.documentElemen
 const rsam=bar('rsampul','Sampul','sam',()=>{grid();$('psampul').showModal()}),
 rkeg=bar('rkeg','Kegiatanku','keg',()=>{const ya=A.filter(r=>ld('hadir:'+r[2])=='1');$('kegisi').innerHTML=ya.length?ya.map(r=>`<div class="kg"><div><b>${esc(r[2])}</b><small>${esc(r[0])} · ${esc(r[1])}</small></div><small>${esc(r[5])}</small></div>`).join(''):'<p>Belum ada. Buka Timeline, pilih Kehadiran &amp; catatan pada kegiatan, lalu tekan Ikut.</p>';$('pkeg').showModal()}),
 rtentang=bar('rtentang','Tentang IKDH','info',()=>{P.close();tentang()}),
-rbantu=bar('rbantu','Bantuan & tentang aplikasi','bantu',()=>{$('bantuisi').innerHTML=[['Cara memasang di layar utama','Android: buka di Chrome, tekan ⋮ lalu “Tambahkan ke layar utama”. iPhone: buka di Safari, tekan Bagikan lalu “Tambah ke Layar Utama”. Jangan buka dari dalam WhatsApp.'],['Data atau status belum berubah','Tutup aplikasi lalu buka lagi. Status hanya bisa diubah oleh pengurus, dan data diambil dari spreadsheet saat aplikasi dibuka.'],['Siapa yang melihat nama dan foto saya?','Nama saat masuk dicatat pengurus. Foto profil dan sampul hanya tersimpan di HP ini. Foto kegiatan dapat dilihat siapa saja yang punya tautan.'],['Aplikasi terasa berat','Aktifkan “Hemat efek” di Profil agar animasi dimatikan.'],['Versi','IKDH Bone 1.0 · periode 2026–2027']].map(x=>`<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('');$('pbantu').showModal()});
+rbantu=bar('rbantu','Bantuan & tentang aplikasi','bantu',()=>{$('bantuisi').innerHTML=[['Cara memasang di layar utama','Android: buka di Chrome, tekan ⋮ lalu “Tambahkan ke layar utama”. iPhone: buka di Safari, tekan Bagikan lalu “Tambah ke Layar Utama”. Jangan buka dari dalam WhatsApp.'],['Data atau status belum berubah','Tutup aplikasi lalu buka lagi. Status hanya bisa diubah oleh pengurus, dan data diambil dari spreadsheet saat aplikasi dibuka.'],['Siapa yang melihat nama dan foto saya?','Nama saat masuk dicatat pengurus. Foto profil dan sampul hanya tersimpan di HP ini. Foto kegiatan dapat dilihat siapa saja yang punya tautan.'],['Aplikasi terasa berat','Aktifkan “Hemat efek” di Profil agar animasi dimatikan.'],['Versi','IKDH Bone 1.0.1 · periode 2026–2027']].map(x=>`<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('');$('pbantu').showModal()});
 old.replaceWith(...kel('Akun',gf,pganti,rkeg),...kel('Tampilan',rsam,sakel('rhemat','Hemat efek','hemat','ringan',ringan,v=>document.documentElement.classList.toggle('ringan',v)),sakel('rgetar','Getaran','getar','getar',!getarOff,v=>{window.getarMati=!v;if(v)navigator.vibrate?.(30)})),...kel('Huruf & warna',(()=>{const D=['Normal','Besar','Lebih besar'];let s=+(ld('huruf')||0);const b=bar('rhuruf','Ukuran huruf · '+D[s],'teks',()=>{s=(s+1)%3;sv('huruf',s);const r=document.documentElement.classList;r.remove('huruf1','huruf2');if(s)r.add('huruf'+s);b.firstChild.textContent='Ukuran huruf · '+D[s];navigator.vibrate?.(14)});return b})(),sakel('rkontras','Kontras tinggi','kontras','kontras',ld('kontras')=='1',v=>document.documentElement.classList.toggle('kontras',v))),...kel('Informasi',rtentang,rbantu,...((matchMedia('(display-mode:standalone)').matches||navigator.standalone)?[]:[bar('rpasang','Pasang di layar utama','pasang',()=>{if(undangan){undangan.prompt();undangan=null}else kabar(/iphone|ipad/i.test(navigator.userAgent)?'Buka di Safari, tekan Bagikan, lalu pilih Tambah ke Layar Utama.':'Buka di Chrome, tekan menu titik tiga, lalu pilih Tambahkan ke layar utama atau Instal aplikasi.')})])),...kel('Pengurus',paksi));
 P.querySelectorAll('.lemb .tt').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.querySelectorAll('.lemb .tt').forEach(b=>b.onclick=()=>b.closest('dialog').close());
@@ -1229,4 +1229,36 @@ new MutationObserver(pasang).observe($('nav'),{childList:true,subtree:true});pas
 .skel{height:44px;margin:12px 0;border-radius:14px;background:linear-gradient(100deg,var(--line) 30%,#ffffff55 50%,var(--line) 70%) 0 0/300% 100%;animation:kilas 1.2s linear infinite}.skel.s1{height:20px;width:55%}.skel.s2{height:90px}@keyframes kilas{to{background-position:-300% 0}}
 .kmuat{margin:0 0 8px;padding:5px 12px;border-radius:99px;font:600 12px 'Plus Jakarta Sans',sans-serif;text-align:center;color:#fff;background:#4b3fd6}.kmuat.galat{background:#a85f00}
 </style>
+<style>
+/* profil: teks versi di bawah menu */
+#pversi{margin:22px 20px 0;padding:0 0 max(26px,env(safe-area-inset-bottom));text-align:center;font:600 12px 'Plus Jakarta Sans',sans-serif;color:var(--mut);letter-spacing:.01em}
+#pversi small{display:block;margin-top:2px;font-weight:500;font-size:11px;opacity:.85}
+/* foto profil: tampil penuh */
+#fotobesar{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:max(20px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));border:0;border-radius:0;background:#05071a;color:#fff;box-shadow:none;overflow:hidden}
+#fotobesar[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;animation:fbmuncul .3s ease-out}
+@keyframes fbmuncul{from{opacity:0;scale:.96}}
+#fotobesar::backdrop{background:#000}
+#fotobesar #fbgbr{width:min(100%,calc(100dvh - 250px),620px);margin:0;border-radius:20px;box-shadow:0 20px 50px #0009;font-size:min(34vw,160px);cursor:zoom-out}
+#fotobesar h2{margin:8px 0 6px;font-size:20px;color:#fff}
+#fotobesar .tt{width:min(100%,340px)}
+#fotobesar .kbtn2{width:min(100%,340px);color:#c9cbf5}
+</style>
+<script>
+(()=>{
+const P=document.getElementById('profil');if(!P)return;
+const by=id=>document.getElementById(id);
+// urutan menu: Akun · Tampilan · Kenyamanan · Informasi · Pengurus
+const g=[...P.querySelectorAll('.daftar')],h=g.map(d=>d.previousElementSibling);
+if(g.length>=5){
+ g[1].append(...['rsampul','rhuruf','rkontras'].map(by).filter(Boolean));
+ g[2].append(...['rsed','rhemat','rgetar'].map(by).filter(Boolean));
+ if(h[1])h[1].textContent='Tampilan';
+ if(h[2])h[2].textContent='Kenyamanan';
+}
+// teks versi kecil di bawah menu
+const v=document.createElement('p');v.id='pversi';v.innerHTML='IKDH Bone · versi 1.0.1<small>Periode 2026–2027</small>';P.append(v);
+// ketuk foto besar untuk menutup
+const gb=by('fbgbr');if(gb)gb.addEventListener('click',()=>by('fotobesar').close());
+})();
+</script>
 </body></html>
