@@ -225,7 +225,7 @@ const x=baris(a,'Bulan',6),y=baris(r,'Kegiatan',4);x.forEach(v=>v[5]=['Berjalan'
 const t=it>=0&&w.c[it],m=t&&t.v!=null&&String(t.v).match(/^Date\((\d+),(\d+),(\d+)/);if(m)TGL[k]=[+m[1],+m[2],+m[3]];
 const j=ij>=0&&w.c[ij];if(j&&j.v!=null){const v=j.v,p2=n=>String(n).padStart(2,'0'),d=String(v).match(/^Date\(\d+,\d+,\d+,(\d+),(\d+)/);JAM[k]=Array.isArray(v)?p2(v[0])+'.'+p2(v[1]):d?p2(d[1])+'.'+p2(d[2]):String(j.f||v)}
 const p=ip>=0&&w.c[ip];if(p&&p.v!=null)TEMPAT[k]=String(p.v).trim()})};A.splice(0,A.length,...x);R.splice(0,R.length,...y);window.dariCache=false;try{localStorage.setItem('cacheData',JSON.stringify({t:Date.now(),A,R,TGL,JAM,TEMPAT}))}catch(e){}divs=[...new Set([...A.map(v=>v[3]),...R.map(v=>v[1])].flatMap(s=>s.split(', ')))].filter(v=>v&&v!='Semua divisi').map(esc).sort();opsi();info();draw()}
-catch(e){$('next').insertAdjacentHTML('beforebegin','<p>'+(window.dariCache?'Belum tersambung. Menampilkan data yang tersimpan di HP.':'Data belum bisa dimuat. Menampilkan data awal.')+'</p>')}}
+catch(e){($('duakartu')||$('next')).insertAdjacentHTML('beforebegin','<p>'+(window.dariCache?'Belum tersambung. Menampilkan data yang tersimpan di HP.':'Data belum bisa dimuat. Menampilkan data awal.')+'</p>')}}
 function foto(k){return `<div class="foto">${(FOTO[k]||[]).map(u=>`<span class="f"><button data-hapus="${esc(u)}" data-k="${esc(k)}" aria-label="Hapus foto">×</button>`+(u.startsWith('data:')?`<img src="${u}" alt="Foto ${esc(k)}">`:`<a href="https://drive.google.com/file/d/${encodeURIComponent(u)}/view" target="_blank" rel="noopener"><img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(u)}&sz=w300" alt="Foto ${esc(k)}" loading="lazy"></a>`)+'</span>').join('')}</div><label class="up">Tambah foto<input type="file" accept="image/*" data-foto="${esc(k)}"></label>`}
 function kecil(file){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);ok(c.toDataURL('image/jpeg',.75))};i.onerror=no;i.src=URL.createObjectURL(file)})}
 document.addEventListener('change',async e=>{const el=e.target;if(!el.dataset.foto||!el.files[0])return;const k=el.dataset.foto,lb=el.parentNode;
@@ -1160,4 +1160,36 @@ html.apk.lama #gerbang #glogo{width:150px;padding:0;background:none;box-shadow:n
 </style>
 <style>html.apk.lama #gerbang{display:none!important}</style>
 <style>.kmuat{position:sticky;top:0;z-index:3;margin:0 0 10px;padding:6px 12px;border-radius:99px;font:600 12px 'Plus Jakarta Sans',sans-serif;text-align:center;color:#fff;background:#0b6b4d;animation:kdenyut 1.2s ease-in-out infinite}.kmuat.galat{background:#a85f00;animation:none}@keyframes kdenyut{50%{opacity:.6}}</style>
+<script>
+// kutipan dan agenda terdekat bersampingan, agar progres langsung terlihat
+(()=>{const w=document.createElement('div');w.id='duakartu';$('kstrip').before(w);w.append($('kstrip'),$('next'))})();
+// foto profil bisa dibuka lebih besar
+(()=>{document.body.insertAdjacentHTML('beforeend','<dialog id="fotobesar" aria-label="Foto profil"><div id="fbgbr"></div><h2 id="fbnama"></h2><button type="button" class="tt" id="fbganti"></button><button type="button" class="kbtn2" id="fbhapus">Hapus foto</button><button type="button" class="kbtn2" id="fbtutup">Tutup</button></dialog>');
+const d=$('fotobesar'),a=$('pava');a.setAttribute('role','button');a.tabIndex=0;a.setAttribute('aria-label','Lihat foto profil');a.style.cursor='pointer';
+function buka(){const ada=!!foto0;$('fbgbr').style.backgroundImage=ada?`url(${foto0})`:'';$('fbgbr').textContent=ada?'':(namaku||'?')[0].toUpperCase();$('fbnama').textContent=namaku||'Tamu';$('fbganti').textContent=ada?'Ganti foto':'Tambah foto';$('fbhapus').hidden=!ada;d.showModal()}
+a.onclick=buka;a.onkeydown=e=>{if(e.key=='Enter')buka()};
+$('fbganti').onclick=()=>{d.close();$('pfile').click()};
+$('fbhapus').onclick=async()=>{if(!await tanya('Hapus foto profil?'))return;foto0='';try{localStorage.removeItem('fotoProfil')}catch(e){}avatar();document.querySelector('[data-go=akun] span').innerHTML='';buka()};
+$('fbtutup').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target==d)d.close()})})();
+</script>
+<style>
+#duakartu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 12px}
+#duakartu>*{margin:0!important;min-width:0}
+#duakartu #kstrip{flex-direction:column;align-items:flex-start;gap:6px;padding:11px 12px 12px;border-radius:20px}
+#duakartu #kstrip .ki{width:26px;height:26px;border-radius:9px}#duakartu #kstrip svg{width:13px;height:13px}#duakartu #kstrip .kp{display:none}
+#duakartu #kstrip .kq{-webkit-line-clamp:4;font-size:12.5px;line-height:1.3}#duakartu #kstrip small{font-size:10px}
+#duakartu #next{padding:11px 12px 12px;border-radius:20px;display:flex;flex-direction:column;gap:4px;box-shadow:0 4px 0 #1c1a6b,0 12px 22px #3c32c455}
+#duakartu #next h3{margin:2px 0;font-size:15.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#duakartu #next small{font-size:9.5px;letter-spacing:.06em;line-height:1.35}
+#duakartu #next:before,#duakartu #next:after{display:none}
+body[data-hal=isi] #duakartu{display:none!important}
+/* header dan kartu progres dipadatkan */
+header{padding-bottom:4px}header b::after{font-size:19px}header small{font-size:10px}
+.stat.v2{padding:14px!important;margin-bottom:14px}.stat.v2 .pgatas .ring{width:106px;height:106px}.pgt b{font-size:24px}.pgt small{font-size:9.5px}
+.stat.v2 .ket h3{font-size:21px}.stat.v2 .ket p{font-size:12px}.pgbar{margin:12px 0 10px;height:10px}
+.pgtile{gap:8px}.pgtile button{padding:9px 10px}.pgi{width:26px;height:26px;margin-bottom:3px;border-radius:9px}.pgtile b{font-size:24px}.pgtile em{font-size:12px}.pgtile small{font-size:9.5px}
+#fotobesar{width:min(340px,92vw);padding:24px 20px 14px;border:0;border-radius:32px;text-align:center;background:var(--card);color:var(--ink);box-shadow:0 30px 70px #0008}#fotobesar[open]{animation:naik .45s cubic-bezier(.2,.9,.3,1.2)}#fotobesar::backdrop{background:#0a0c22cc;backdrop-filter:blur(6px)}
+#fbgbr{display:grid;place-items:center;width:min(240px,70vw);aspect-ratio:1;margin:0 auto 14px;border-radius:50%;background:center/cover no-repeat linear-gradient(145deg,#6f70f5,#3b30c8);color:#fff;font:800 90px 'Outfit',sans-serif;box-shadow:0 8px 0 #372fa8,0 24px 40px #5b5ce666}
+#fotobesar h2{margin:0 0 14px;font-size:22px}#fotobesar .tt{width:100%;padding:13px;border:0;border-radius:99px;color:#fff;background:linear-gradient(90deg,#1b1d52,#4b3fd6)}#fotobesar .kbtn2{display:block;width:100%;margin-top:6px;padding:12px;border:0;background:none;color:var(--mut);font-weight:600}
+</style>
 </body></html>
