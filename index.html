@@ -1265,6 +1265,7 @@ const gb=by('fbgbr');if(gb)gb.addEventListener('click',()=>by('fotobesar').close
 </script>
 <style>
 .catat{font-size:13px;color:var(--mut)}.sesi-b{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-weight:600;text-align:left}
+.rprev{display:block;width:100%;margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:14px;background:transparent;text-align:left;color:var(--ink)}.rprev .rinfo{display:block;font-size:12px;color:var(--mut);margin-bottom:6px}.rfoto{display:flex;gap:6px;align-items:center}.rfoto img{width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.rfoto i{font-style:normal;font-size:12px;color:var(--mut)}.rkosong{font-size:12px;color:var(--mut)}
 .fsesi{display:grid;gap:8px;margin-top:14px}.fsesi input{min-width:0!important;width:100%;box-sizing:border-box}
 </style>
 <script>
@@ -1279,12 +1280,12 @@ async function sesi(nama){n=nama;t='';buka(`<h2>${esc(n)}</h2><p class="kmuat">M
  if(!API_URL)return buka('<p>Penyimpanan belum tersambung.</p>');
  try{const j=await kirim({hadir:'sesi',kegiatan:n,pin:''});if(!j.ok)return buka(`<p>${esc(j.pesan)}</p>`);if(!j.sesi)return buka('<p>Apps Script belum diperbarui.</p>');daf=j.sesi;REK=REK.filter(x=>x[0]!=n).concat(daf.map(s=>[n,s.tgl]));simpan();daftar()}
  catch(e){buka('<p>Tidak bisa terhubung. Periksa koneksi.</p>')}}
-function daftar(){t='';buka(`<h2>${esc(n)}</h2><p>${daf.length?`Terlaksana ${daf.length} kali · terakhir ${tgl(daf[0].tgl)}`:'Belum ada sesi tercatat.'}</p>`+daf.map(s=>`<button type="button" class="sesi-b" data-tsesi="${s.tgl}"><span>${tgl(s.tgl)}</span><small>${esc(s.pj)}</small></button>`).join('')+(adm()?`<form class="fsesi" id="fsesi"><h3>Catat sesi baru</h3><input type="date" id="fts" value="${hari()}" required><input id="fpjs" maxlength="60" placeholder="Penanggung jawab (angkatan)"><button class="rtutup">Buat sesi</button></form>`:'<p><small>Sesi dicatat pengurus setelah kegiatan terlaksana.</small></p>'));
+function daftar(){t='';buka(`<h2>${esc(n)}</h2><p>${daf.length?`Terlaksana ${daf.length} kali · terakhir ${tgl(daf[0].tgl)}`:'Belum ada sesi tercatat.'}</p>`+daf.map(s=>`<button type="button" class="sesi-b" data-tsesi="${s.tgl}"><span>${tgl(s.tgl)}</span><small>${esc(s.pj)}${(FOTO[n+' · '+s.tgl]||[]).length?' · '+FOTO[n+' · '+s.tgl].length+' foto':''}</small></button>`).join('')+(adm()?`<form class="fsesi" id="fsesi"><h3>Catat sesi baru</h3><input type="date" id="fts" value="${hari()}" required><input id="fpjs" maxlength="60" placeholder="Penanggung jawab (angkatan)"><button class="rtutup">Buat sesi</button></form>`:'<p><small>Sesi dicatat pengurus setelah kegiatan terlaksana.</small></p>'));
  const f=$('fsesi');if(f)f.onsubmit=async e=>{e.preventDefault();const d=$('fts').value;if(daf.some(s=>s.tgl==d))return detail(d);
   pin=pin||await tanya('Masukkan PIN pengurus',true)||'';if(!pin)return;
   try{const j=await kirim({hadir:'catatan',kegiatan:n+' · '+d,pin,pj:$('fpjs').value,hasil:''});if(!j.ok){pin='';return kabar(j.pesan)}
    daf.push({tgl:d,pj:$('fpjs').value});REK.push([n,d]);simpan();hias();daf.sort((a,b)=>b.tgl.localeCompare(a.tgl));detail(d)}catch(x){kabar('Gagal menyimpan. Periksa koneksi.')}}}
-function detail(d){t=d;const k=n+' · '+d;buka(`<h2>${esc(n)}</h2><p>${tgl(d)}</p><button type="button" class="bhadir" data-hadir="${esc(k)}">Kehadiran &amp; catatan</button><h3>Foto sesi</h3>${foto(k)}<button type="button" class="sesi-b" id="ksesi">← Semua sesi</button>`);$('ksesi').onclick=daftar}
+function detail(d){t=d;const k=n+' · '+d;buka(`<h2>${esc(n)}</h2><p>${tgl(d)}</p><button type="button" class="bhadir" data-hadir="${esc(k)}">Kehadiran &amp; catatan</button><h3>Foto sesi</h3>${foto(k)}${(FOTO[k]||[]).length||adm()?'':'<p><small>Belum ada foto untuk sesi ini.</small></p>'}<button type="button" class="sesi-b" id="ksesi">← Semua sesi</button>`);$('ksesi').onclick=daftar}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-tsesi]');if(a)return detail(a.dataset.tsesi);const b=e.target.closest('[data-sesi]');if(b)sesi(b.dataset.sesi)});
 const d0=draw;draw=function(...a){const r=d0.apply(this,a);if(L.open&&t&&$('ksesi'))detail(t);return r};
 // foto sesi rutin ikut tampil di Galeri
@@ -1296,20 +1297,32 @@ const simpan=()=>{try{localStorage.setItem('cacheRekap',JSON.stringify(REK))}cat
 const bln=()=>hari().slice(0,7),hit=k=>REK.filter(x=>x[0]==k&&x[1].startsWith(bln())).length;
 const targ=k=>{const f=(R.find(r=>r[0]==k)||[])[2]||'',m=f.match(/(\d+)\s*x\s*(?:sebulan|per bulan)/i);return m?+m[1]:/per pekan|seminggu/i.test(f)?4:0};
 const stat=k=>{const n=hit(k),t=targ(k);return !t?(n?['b',`Terlaksana ${n}× bulan ini`]:['x','Sesuai kebutuhan']):n>=t?['s',`Terpenuhi · ${n} dari ${t}`]:n?['b',`Berjalan · ${n} dari ${t}`]:['k','Belum bulan ini']};
+const sesiK=k=>REK.filter(x=>x[0]==k).map(x=>x[1]).sort().reverse();
+const fotoK=k=>Object.keys(FOTO).filter(x=>x.indexOf(k+' · ')==0&&FOTO[x].length).sort().reverse().flatMap(x=>FOTO[x]);
+const mini=u=>/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u)?`<img src="${esc(u)}" alt="" loading="lazy">`:`<img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(u)}&sz=w200" alt="" loading="lazy">`;
+const prev=k=>{const s=sesiK(k),p=fotoK(k);return `<button type="button" class="rprev" data-sesi="${esc(k)}" aria-label="Buka sesi dan dokumentasi ${esc(k)}"><span class="rinfo">${s.length?`Terlaksana ${s.length}× · terakhir ${tgl(s[0])}`:'Belum ada sesi tercatat'}</span>${p.length?`<span class="rfoto">${p.slice(0,4).map(mini).join('')}${p.length>4?`<i>+${p.length-4}</i>`:''}</span>`:'<span class="rkosong">Belum ada foto dokumentasi</span>'}</button>`};
 const URUT=['Keagamaan & Pembinaan SDM','Humas & Acara','Publikasi','Kemuslimahan'];
 const grup=o=>{const l=o.querySelector('.list');if(!l)return;const m=new Map();[...l.children].forEach(a=>{const d=((a.querySelector('.tag')||{}).textContent||'Lainnya').split(', ')[0];if(!m.has(d))m.set(d,[]);m.get(d).push(a)});
  const w=document.createElement('div');w.className='rgrup';[...m].sort((x,y)=>(URUT.indexOf(x[0])+1||9)-(URUT.indexOf(y[0])+1||9)).forEach(([d,xs])=>{const h=document.createElement('p');h.className='gj';h.textContent=d;const q=document.createElement('div');q.className='list';q.append(...xs);w.append(h,q)});l.replaceWith(w)};
-const rutin=o=>{if(!o.querySelector('.catat'))o.insertAdjacentHTML('afterbegin','<p class="box catat">Kegiatan yang berulang. Statusnya dihitung otomatis dari sesi yang dicatat pengurus bulan ini.</p>');
+const rutin=o=>{if(!o.querySelector('.catat'))o.insertAdjacentHTML('afterbegin','<p class="box catat">Kegiatan yang berulang. Ketuk satu kegiatan untuk melihat sesi yang sudah terlaksana, foto dokumentasi, dan kehadirannya. Statusnya dihitung otomatis dari sesi yang dicatat pengurus bulan ini.</p>');
  if(!o.querySelector('.rgrup'))grup(o);
  o.querySelectorAll('article').forEach(a=>{const k=a.querySelector('h3').textContent,[c,t]=stat(k);let e=a.querySelector('.rstat');if(!e){e=document.createElement('div');e.className='rstat';a.querySelector('.tag').parentElement.after(e)}
-  e.className='rstat '+c;e.textContent=t;if(!a.querySelector('.bsesi')){const b=document.createElement('button');b.type='button';b.className='bhadir bsesi';b.dataset.sesi=k;b.textContent='Sesi & catatan';a.append(b)}})};
+  e.className='rstat '+c;e.textContent=t;{const pv=prev(k),o2=a.querySelector('.rprev');if(o2)o2.outerHTML=pv;else e.insertAdjacentHTML('afterend',pv)}if(!a.querySelector('.bsesi')){const b=document.createElement('button');b.type='button';b.className='bhadir bsesi';b.dataset.sesi=k;b.textContent='Buka sesi, foto & kehadiran';a.append(b)}})};
 const progres=o=>{if(o.querySelector('.rprog'))return;const x=R.filter(r=>targ(r[0])),s=x.filter(r=>stat(r[0])[0]=='s').length,b=x.filter(r=>stat(r[0])[0]=='b').length,p=x.length?Math.round(x.reduce((a,r)=>a+Math.min(1,hit(r[0])/targ(r[0])),0)/x.length*100):0;
  const e=document.createElement('section');e.className='box rprog';e.innerHTML=`<h3>Kegiatan rutin bulan ini</h3><div class="rbar"><i style="width:${p}%"></i></div><p>${p}% target tercapai · ${s} terpenuhi · ${b} berjalan · ${x.length-s-b} belum, dari ${x.length} kegiatan bertarget</p><details><summary>Lihat rinciannya</summary><p>${x.map(r=>`${esc(r[0])} — ${hit(r[0])} dari ${targ(r[0])}`).join('<br>')}</p></details>`;
  const f=o.firstElementChild;f?f.after(e):o.append(e)};
-const hias=()=>{const o=$('out');if(view=='rutin')rutin(o);else if(view=='progres')progres(o);else if(view=='timeline'&&!o.querySelector('.catat'))o.insertAdjacentHTML('afterbegin','<p class="box catat">Timeline berisi kegiatan bertanggal dan berstatus. Kegiatan berulang ada di menu “Kegiatan rutin”.</p>')};
+const hias=()=>{const o=$('out');if(view=='rutin')rutin(o);else if(view=='progres')progres(o);else if(view=='timeline'&&!o.querySelector('.catat'))o.insertAdjacentHTML('afterbegin','<p class="box catat">Timeline berisi kegiatan bertanggal dan berstatus, lengkap dengan foto dokumentasinya. Kegiatan berulang ada di menu “Kegiatan rutin”, dan semua foto terkumpul di “Galeri”.</p>')};
 new MutationObserver(hias).observe($('out'),{childList:true});hias();
 const segar=async()=>{if(!API_URL)return;try{const j=await kirim({hadir:'rekap',pin:''});if(j.ok&&j.rekap){REK=j.rekap;simpan();$('out').querySelectorAll('.rprog').forEach(x=>x.remove());hias()}}catch(e){}};
 setTimeout(segar,1200);document.addEventListener('click',e=>{if(e.target.closest('#nav button'))setTimeout(segar,400)});
 })();
 </script>
+<style>
+/* keterbacaan: tombol yang sering diketuk dibuat lebih besar dan mudah ditekan (minimal ~44px) */
+.step button{font-size:13px;min-height:44px;padding:8px 2px}
+.aksi a{font-size:13px;min-height:44px;display:flex;align-items:center;justify-content:center}
+.bhadir,.rprev{min-height:44px}
+.rprev .rinfo,.rkosong,.rfoto i{font-size:13px}
+#bawah button{font-size:12px}
+</style>
 </body></html>
