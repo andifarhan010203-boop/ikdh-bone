@@ -549,7 +549,7 @@ $('kisi').innerHTML=`<div class="khead"><button type="button" class="kx" data-k=
 <div class="kc"><img class="kwm" src="${logo}" alt=""><span class="kkilau"></span><div class="kpeng"><img src="${logo}" alt=""><span>${bend?'Mode bendahara':'Laporan kas'}</span></div><small>Saldo kas</small><b class="ksaldo am" data-n="${saldo}">Rp0</b>
 <div class="kdua"><div><i>${sv(IC.naik,16)}</i><span><small>Pemasukan</small><b class="am">${rp(m)}</b></span></div><div><i class="kl">${sv(IC.turun,16)}</i><span><small>Pengeluaran</small><b class="am">${rp(k)}</b></span></div></div></div>
 <div class="kaksi2">${bend?`<button type="button" data-k="masuk"><i>${sv(IC.plus)}</i>Pemasukan</button><button type="button" data-k="keluar2"><i class="kl">${sv('M5 12h14')}</i>Pengeluaran</button>`:''}<button type="button" data-k="unduh"><i class="ku">${sv(IC.unduh)}</i>Laporan</button></div>
-<div class="kgraf"><p class="kjud">Pemasukan dan pengeluaran</p><div class="kbarisan">${ks.map(b=>`<div><p><i style="height:${Math.max(3,Math.max(0,bln[b].Masuk)/max*84)}px"></i><i class="kel" style="height:${Math.max(3,Math.max(0,bln[b].Keluar)/max*84)}px"></i></p><small>${nm[+b.slice(5)-1]}</small></div>`).join('')||'<small>Belum ada data</small>'}</div></div>
+<div class="kgraf${ks.length?'':' kkos'}"><p class="kjud">Pemasukan dan pengeluaran</p><div class="kbarisan">${ks.map(b=>`<div><p><i style="height:${Math.max(3,Math.max(0,bln[b].Masuk)/max*84)}px"></i><i class="kel" style="height:${Math.max(3,Math.max(0,bln[b].Keluar)/max*84)}px"></i></p><small>${nm[+b.slice(5)-1]}</small></div>`).join('')||'<small>Belum ada data</small>'}</div></div>
 <div class="kseg">${['Semua','Masuk','Keluar'].map(s=>`<button type="button" data-f="${s}" class="${saring==s?'on':''}">${s=='Semua'?'Semua':s=='Masuk'?'Pemasukan':'Pengeluaran'}</button>`).join('')}</div>
 <div class="kdaftar">${Object.keys(grup).map(g=>`<p class="ktgl">${label(g)}</p>${grup[g].map(baris).join('')}`).join('')||'<p class="kkosong">Belum ada transaksi.</p>'}</div>`;
 $('kisi').classList.toggle('samar',samar);
@@ -788,7 +788,7 @@ const baris=(id,t,fn)=>{const b=document.createElement('button');b.type='button'
 daftar.append(document.querySelector('.gfoto'),$('pganti'),baris('rmalam','Ganti mode tampilan',()=>$('ptema').click()),baris('rtentang','Tentang IKDH',()=>{P.close();tentang()}),baris('rdok','Dokumen',()=>{P.close();$('nav').querySelector('[data-v=dok]').dispatchEvent(new MouseEvent('click',{bubbles:true}))}),$('paksi'));
 const ptema=$('ptema');P.replaceChildren(sampul,$('pava'),idp,tig,daftar);
 const isi=()=>{const s=A.filter(r=>r[5]=='Selesai').length,j=A.filter(r=>r[5]=='Berjalan').length,sisa=Math.max(0,Math.ceil((new Date('2027-01-23T00:00:00+08:00')-Date.now())/864e5));
-tig.innerHTML=`<div><b>${s}</b>Selesai</div><div><b>${j}</b>Berjalan</div><div><b>${A.filter(r=>{try{return localStorage.getItem('hadir:'+r[2])=='1'}catch(e){return false}}).length}</b>Kuikuti</div>`};
+tig.innerHTML=`<div><b>${s}</b>Selesai</div><div><b>${j}</b>Berjalan</div><div><b>${A.filter(r=>{try{return localStorage.getItem('hadir:'+r[2])=='1'}catch(e){return false}}).length}</b>Diikuti</div>`};
 new MutationObserver(()=>{if(P.open)isi()}).observe(P,{attributes:true,attributeFilter:['open']});
 $('pfile').parentNode.firstChild.textContent='Ganti foto profil'})();
 </script>
@@ -1349,4 +1349,55 @@ setTimeout(segar,1200);document.addEventListener('click',e=>{if(e.target.closest
 .rprev .rinfo,.rkosong,.rfoto i{font-size:13px}
 #bawah button{font-size:12px}
 </style>
+<style>
+/* ---- perapian tampilan ---- */
+main{padding-bottom:160px!important}
+.kgraf.kkos{display:none}
+#bx{display:grid;gap:12px;margin:14px 0 6px}
+body:not([data-hal=beranda]) #bx{display:none}
+#bx .box2{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 8px 22px #8aa4d433}
+#bx h3{margin:0 0 8px;font-size:16px}
+#bx .br{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+#bx h3+.br{border-top:0}
+#bx .br b{font-weight:600}
+#bx .bar{height:6px;border-radius:9px;background:#8a8fd633;overflow:hidden;margin-top:6px}
+#bx .bar i{display:block;height:100%;background:linear-gradient(90deg,#4b3fd6,#16a47a)}
+#bx .ln{display:block;width:100%;margin-top:8px;padding:11px;border:0;border-radius:12px;background:#eceeff;color:var(--acc);font-weight:700;font-size:13px}
+html.malam #bx .ln{background:#23265a;color:#c9cbf5}
+/* halaman dalam: header lebih kecil */
+body[data-hal=isi] header{padding-top:10px;padding-bottom:6px}
+body[data-hal=isi] header img{width:40px;height:40px}
+body[data-hal=isi] header small{display:none}
+/* timeline lebih ringkas */
+body[data-hal=isi][data-v=timeline] #tide button{height:158px}
+body[data-hal=isi][data-v=timeline] #tide.peta{margin:4px -16px;padding:8px calc(50% - 78px) 12px}
+body[data-hal=isi] .catat{font-size:12px;line-height:1.45;padding:10px 14px!important;margin:8px 0}
+.month{padding-bottom:14px}
+.month article.box{padding:14px 16px}
+body:not(.admin) article div.step{margin:4px 0 0}
+body:not(.admin) article div.step button.now{display:inline-block!important;width:auto;padding:5px 14px;font-size:13px}
+.aksi{margin-top:6px}
+article .bhadir{padding:11px;margin-top:6px}
+</style>
+<script>
+// Beranda: agenda pekan ini dan status rutin bulan ini
+(()=>{
+const $=i=>document.getElementById(i),BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const e2=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rek=()=>{try{return JSON.parse(localStorage.getItem('cacheRekap')||'[]')}catch(e){return[]}};
+const bl=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const targ=k=>{const f=(R.find(r=>r[0]==k)||[])[2]||'',m=f.match(/(\d+)\s*x\s*(?:sebulan|per bulan)/i);return m?+m[1]:/per pekan|seminggu/i.test(f)?4:0};
+const wk=w=>{const m=String(w).match(/Pekan\s*(\d)(?:\s*[–-]\s*(\d))?/i);return m?[+m[1],+(m[2]||m[1])]:null};
+const el=document.createElement('section');el.id='bx';$('cap').before(el);
+const isi=()=>{const d=new Date(),p=Math.min(4,Math.ceil(d.getDate()/7)),bulan=BLN[d.getMonth()]+' '+d.getFullYear(),rk=rek();
+ const ag=A.filter(r=>r[0]==bulan&&r[5]!='Selesai'&&(w=>w&&p>=w[0]&&p<=w[1])(wk(r[1]))).slice(0,4);
+ const rt=R.filter(r=>targ(r[0])).slice(0,4);
+ el.innerHTML=`<div class="box2"><h3>Agenda pekan ini</h3>${ag.length?ag.map(r=>`<div class="br"><span><b>${e2(r[2])}</b><br><small>${e2(r[1])} · ${e2(r[3])}</small></span><small>${e2(r[5])}</small></div>`).join(''):'<p><small>Tidak ada agenda pada pekan ini.</small></p>'}<button type="button" class="ln" data-go="timeline">Buka Timeline</button></div>`
+ +(rt.length?`<div class="box2"><h3>Rutin bulan ini</h3>${rt.map(r=>{const n=rk.filter(x=>x[0]==r[0]&&x[1].startsWith(bl())).length,t=targ(r[0]);return `<div class="br"><span style="flex:1"><b>${e2(r[0])}</b><div class="bar"><i style="width:${Math.min(100,Math.round(n/t*100))}%"></i></div></span><small>${n} dari ${t}</small></div>`}).join('')}<button type="button" class="ln" data-go="rutin">Lihat semua rutin</button></div>`:'')};
+el.onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=b.dataset.go=='rutin'?$('nav').querySelector('[data-v=rutin]'):document.querySelector('#bawah [data-go=timeline]');if(t)t.click()};
+isi();setTimeout(isi,1500);setTimeout(isi,4500);
+new MutationObserver(isi).observe($('stat'),{childList:true});
+new MutationObserver(isi).observe(document.body,{attributes:true,attributeFilter:['data-hal']});
+})();
+</script>
 </body></html>
