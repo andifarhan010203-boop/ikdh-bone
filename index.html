@@ -1276,23 +1276,39 @@ const buka=h=>{I.innerHTML=h;if(!L.open)L.showModal()},kirim=o=>fetch(API_URL,{m
 let n='',t='',daf=[];
 async function sesi(nama){n=nama;t='';buka(`<h2>${esc(n)}</h2><p class="kmuat">Memuat sesi…</p>`);
  if(!API_URL)return buka('<p>Penyimpanan belum tersambung.</p>');
- try{const j=await kirim({hadir:'sesi',kegiatan:n,pin:''});if(!j.ok)return buka(`<p>${esc(j.pesan)}</p>`);if(!j.sesi)return buka('<p>Apps Script belum diperbarui.</p>');daf=j.sesi;daftar()}
+ try{const j=await kirim({hadir:'sesi',kegiatan:n,pin:''});if(!j.ok)return buka(`<p>${esc(j.pesan)}</p>`);if(!j.sesi)return buka('<p>Apps Script belum diperbarui.</p>');daf=j.sesi;REK=REK.filter(x=>x[0]!=n).concat(daf.map(s=>[n,s.tgl]));simpan();daftar()}
  catch(e){buka('<p>Tidak bisa terhubung. Periksa koneksi.</p>')}}
 function daftar(){t='';buka(`<h2>${esc(n)}</h2><p>${daf.length?`Terlaksana ${daf.length} kali · terakhir ${tgl(daf[0].tgl)}`:'Belum ada sesi tercatat.'}</p>`+daf.map(s=>`<button type="button" class="sesi-b" data-tsesi="${s.tgl}"><span>${tgl(s.tgl)}</span><small>${esc(s.pj)}</small></button>`).join('')+(adm()?`<form class="fsesi" id="fsesi"><h3>Catat sesi baru</h3><input type="date" id="fts" value="${hari()}" required><input id="fpjs" maxlength="60" placeholder="Penanggung jawab (angkatan)"><button class="rtutup">Buat sesi</button></form>`:'<p><small>Sesi dicatat pengurus setelah kegiatan terlaksana.</small></p>'));
  const f=$('fsesi');if(f)f.onsubmit=async e=>{e.preventDefault();const d=$('fts').value;if(daf.some(s=>s.tgl==d))return detail(d);
   pin=pin||await tanya('Masukkan PIN pengurus',true)||'';if(!pin)return;
   try{const j=await kirim({hadir:'catatan',kegiatan:n+' · '+d,pin,pj:$('fpjs').value,hasil:''});if(!j.ok){pin='';return kabar(j.pesan)}
-   daf.push({tgl:d,pj:$('fpjs').value});daf.sort((a,b)=>b.tgl.localeCompare(a.tgl));detail(d)}catch(x){kabar('Gagal menyimpan. Periksa koneksi.')}}}
+   daf.push({tgl:d,pj:$('fpjs').value});REK.push([n,d]);simpan();hias();daf.sort((a,b)=>b.tgl.localeCompare(a.tgl));detail(d)}catch(x){kabar('Gagal menyimpan. Periksa koneksi.')}}}
 function detail(d){t=d;const k=n+' · '+d;buka(`<h2>${esc(n)}</h2><p>${tgl(d)}</p><button type="button" class="bhadir" data-hadir="${esc(k)}">Kehadiran &amp; catatan</button><h3>Foto sesi</h3>${foto(k)}<button type="button" class="sesi-b" id="ksesi">← Semua sesi</button>`);$('ksesi').onclick=daftar}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-tsesi]');if(a)return detail(a.dataset.tsesi);const b=e.target.closest('[data-sesi]');if(b)sesi(b.dataset.sesi)});
 const d0=draw;draw=function(...a){const r=d0.apply(this,a);if(L.open&&t&&$('ksesi'))detail(t);return r};
 // foto sesi rutin ikut tampil di Galeri
 const g0=galeri;galeri=function(){const h=g0(),x=Object.keys(FOTO).filter(k=>FOTO[k].length&&!A.some(r=>r[2]==k)&&/ · \d{4}-\d{2}-\d{2}$/.test(k)).map(k=>`<section class="box"><small>Kegiatan rutin</small><h3>${esc(k)}</h3>${foto(k)}</section>`).join('');return !x?h:h.includes('Belum ada foto')?'<div class="list gal">'+x+'</div>':h.replace(/<\/div>$/,x+'</div>')};
-// penjelasan dan tombol di menu Rutin dan Timeline
-const hias=()=>{const o=$('out');if(view=='rutin'){if(!o.querySelector('.catat'))o.insertAdjacentHTML('afterbegin','<p class="box catat">Kegiatan rutin berulang tiap periode, jadi tidak punya status. Ketuk “Sesi &amp; catatan” untuk melihat sesi yang sudah terlaksana, kehadiran, dan fotonya.</p>');
- o.querySelectorAll('article').forEach(a=>{if(a.querySelector('.bsesi'))return;const b=document.createElement('button');b.type='button';b.className='bhadir bsesi';b.dataset.sesi=a.querySelector('h3').textContent;b.textContent='Sesi & catatan';a.append(b)})}
- else if(view=='timeline'&&!o.querySelector('.catat'))o.insertAdjacentHTML('afterbegin','<p class="box catat">Timeline berisi kegiatan bertanggal dan berstatus. Kegiatan berulang (pengajian, Lingkar Sore, dan lainnya) ada di menu “Kegiatan rutin”.</p>')};
+// status rutin dihitung otomatis dari sesi bulan ini; daftar rutin dikelompokkan per divisi; ringkasan di Progres
+document.head.insertAdjacentHTML('beforeend','<style>.rstat{display:inline-block;margin-top:8px;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700}.rstat.s{background:#d9f5e8;color:#0b6b4d}.rstat.b{background:#fff0cc;color:#7a4b00}.rstat.k,.rstat.x{background:#e8e9fb;color:#3b3f7a}html.malam .rstat.s{background:#0d3a2c;color:#7ee2b8}html.malam .rstat.b{background:#3d2e08;color:#ffd36b}html.malam .rstat.k,html.malam .rstat.x{background:#23265a;color:#c9cbf5}.rgrup .gj{margin:16px 0 6px}.rprog .rbar{height:10px;border-radius:9px;background:#8a8fd633;overflow:hidden;margin:8px 0}.rprog .rbar i{display:block;height:100%;background:linear-gradient(90deg,#4b3fd6,#16a47a)}</style>');
+let REK=[];try{REK=JSON.parse(localStorage.getItem('cacheRekap')||'[]')}catch(e){}
+const simpan=()=>{try{localStorage.setItem('cacheRekap',JSON.stringify(REK))}catch(e){}};
+const bln=()=>hari().slice(0,7),hit=k=>REK.filter(x=>x[0]==k&&x[1].startsWith(bln())).length;
+const targ=k=>{const f=(R.find(r=>r[0]==k)||[])[2]||'',m=f.match(/(\d+)\s*x\s*(?:sebulan|per bulan)/i);return m?+m[1]:/per pekan|seminggu/i.test(f)?4:0};
+const stat=k=>{const n=hit(k),t=targ(k);return !t?(n?['b',`Terlaksana ${n}× bulan ini`]:['x','Sesuai kebutuhan']):n>=t?['s',`Terpenuhi · ${n} dari ${t}`]:n?['b',`Berjalan · ${n} dari ${t}`]:['k','Belum bulan ini']};
+const URUT=['Keagamaan & Pembinaan SDM','Humas & Acara','Publikasi','Kemuslimahan'];
+const grup=o=>{const l=o.querySelector('.list');if(!l)return;const m=new Map();[...l.children].forEach(a=>{const d=((a.querySelector('.tag')||{}).textContent||'Lainnya').split(', ')[0];if(!m.has(d))m.set(d,[]);m.get(d).push(a)});
+ const w=document.createElement('div');w.className='rgrup';[...m].sort((x,y)=>(URUT.indexOf(x[0])+1||9)-(URUT.indexOf(y[0])+1||9)).forEach(([d,xs])=>{const h=document.createElement('p');h.className='gj';h.textContent=d;const q=document.createElement('div');q.className='list';q.append(...xs);w.append(h,q)});l.replaceWith(w)};
+const rutin=o=>{if(!o.querySelector('.catat'))o.insertAdjacentHTML('afterbegin','<p class="box catat">Kegiatan yang berulang. Statusnya dihitung otomatis dari sesi yang dicatat pengurus bulan ini.</p>');
+ if(!o.querySelector('.rgrup'))grup(o);
+ o.querySelectorAll('article').forEach(a=>{const k=a.querySelector('h3').textContent,[c,t]=stat(k);let e=a.querySelector('.rstat');if(!e){e=document.createElement('div');e.className='rstat';a.querySelector('.tag').parentElement.after(e)}
+  e.className='rstat '+c;e.textContent=t;if(!a.querySelector('.bsesi')){const b=document.createElement('button');b.type='button';b.className='bhadir bsesi';b.dataset.sesi=k;b.textContent='Sesi & catatan';a.append(b)}})};
+const progres=o=>{if(o.querySelector('.rprog'))return;const x=R.filter(r=>targ(r[0])),s=x.filter(r=>stat(r[0])[0]=='s').length,b=x.filter(r=>stat(r[0])[0]=='b').length,p=x.length?Math.round(x.reduce((a,r)=>a+Math.min(1,hit(r[0])/targ(r[0])),0)/x.length*100):0;
+ const e=document.createElement('section');e.className='box rprog';e.innerHTML=`<h3>Kegiatan rutin bulan ini</h3><div class="rbar"><i style="width:${p}%"></i></div><p>${p}% target tercapai · ${s} terpenuhi · ${b} berjalan · ${x.length-s-b} belum, dari ${x.length} kegiatan bertarget</p><details><summary>Lihat rinciannya</summary><p>${x.map(r=>`${esc(r[0])} — ${hit(r[0])} dari ${targ(r[0])}`).join('<br>')}</p></details>`;
+ const f=o.firstElementChild;f?f.after(e):o.append(e)};
+const hias=()=>{const o=$('out');if(view=='rutin')rutin(o);else if(view=='progres')progres(o);else if(view=='timeline'&&!o.querySelector('.catat'))o.insertAdjacentHTML('afterbegin','<p class="box catat">Timeline berisi kegiatan bertanggal dan berstatus. Kegiatan berulang ada di menu “Kegiatan rutin”.</p>')};
 new MutationObserver(hias).observe($('out'),{childList:true});hias();
+const segar=async()=>{if(!API_URL)return;try{const j=await kirim({hadir:'rekap',pin:''});if(j.ok&&j.rekap){REK=j.rekap;simpan();$('out').querySelectorAll('.rprog').forEach(x=>x.remove());hias()}}catch(e){}};
+setTimeout(segar,1200);document.addEventListener('click',e=>{if(e.target.closest('#nav button'))setTimeout(segar,400)});
 })();
 </script>
 </body></html>
