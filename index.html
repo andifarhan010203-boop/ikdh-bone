@@ -1262,4 +1262,37 @@ const v=document.createElement('p');v.id='pversi';v.innerHTML='IKDH Bone · vers
 const gb=by('fbgbr');if(gb)gb.addEventListener('click',()=>by('fotobesar').close());
 })();
 </script>
+<style>
+.catat{font-size:13px;color:var(--mut)}.sesi-b{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-weight:600;text-align:left}
+.fsesi{display:grid;gap:8px;margin-top:14px}.fsesi input{min-width:0!important;width:100%;box-sizing:border-box}
+</style>
+<script>
+// kegiatan rutin: catat sesi, kehadiran, dan foto per sesi
+(()=>{
+const L=$('lembar'),I=$('lisi'),adm=()=>document.body.classList.contains('admin');
+const tgl=t=>new Date(t+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+const hari=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const buka=h=>{I.innerHTML=h;if(!L.open)L.showModal()},kirim=o=>fetch(API_URL,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json());
+let n='',t='',daf=[];
+async function sesi(nama){n=nama;t='';buka(`<h2>${esc(n)}</h2><p class="kmuat">Memuat sesi…</p>`);
+ if(!API_URL)return buka('<p>Penyimpanan belum tersambung.</p>');
+ try{const j=await kirim({hadir:'sesi',kegiatan:n,pin:''});if(!j.ok)return buka(`<p>${esc(j.pesan)}</p>`);if(!j.sesi)return buka('<p>Apps Script belum diperbarui.</p>');daf=j.sesi;daftar()}
+ catch(e){buka('<p>Tidak bisa terhubung. Periksa koneksi.</p>')}}
+function daftar(){t='';buka(`<h2>${esc(n)}</h2><p>${daf.length?`Terlaksana ${daf.length} kali · terakhir ${tgl(daf[0].tgl)}`:'Belum ada sesi tercatat.'}</p>`+daf.map(s=>`<button type="button" class="sesi-b" data-tsesi="${s.tgl}"><span>${tgl(s.tgl)}</span><small>${esc(s.pj)}</small></button>`).join('')+(adm()?`<form class="fsesi" id="fsesi"><h3>Catat sesi baru</h3><input type="date" id="fts" value="${hari()}" required><input id="fpjs" maxlength="60" placeholder="Penanggung jawab (angkatan)"><button class="rtutup">Buat sesi</button></form>`:'<p><small>Sesi dicatat pengurus setelah kegiatan terlaksana.</small></p>'));
+ const f=$('fsesi');if(f)f.onsubmit=async e=>{e.preventDefault();const d=$('fts').value;if(daf.some(s=>s.tgl==d))return detail(d);
+  pin=pin||await tanya('Masukkan PIN pengurus',true)||'';if(!pin)return;
+  try{const j=await kirim({hadir:'catatan',kegiatan:n+' · '+d,pin,pj:$('fpjs').value,hasil:''});if(!j.ok){pin='';return kabar(j.pesan)}
+   daf.push({tgl:d,pj:$('fpjs').value});daf.sort((a,b)=>b.tgl.localeCompare(a.tgl));detail(d)}catch(x){kabar('Gagal menyimpan. Periksa koneksi.')}}}
+function detail(d){t=d;const k=n+' · '+d;buka(`<h2>${esc(n)}</h2><p>${tgl(d)}</p><button type="button" class="bhadir" data-hadir="${esc(k)}">Kehadiran &amp; catatan</button><h3>Foto sesi</h3>${foto(k)}<button type="button" class="sesi-b" id="ksesi">← Semua sesi</button>`);$('ksesi').onclick=daftar}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-tsesi]');if(a)return detail(a.dataset.tsesi);const b=e.target.closest('[data-sesi]');if(b)sesi(b.dataset.sesi)});
+const d0=draw;draw=function(...a){const r=d0.apply(this,a);if(L.open&&t&&$('ksesi'))detail(t);return r};
+// foto sesi rutin ikut tampil di Galeri
+const g0=galeri;galeri=function(){const h=g0(),x=Object.keys(FOTO).filter(k=>FOTO[k].length&&!A.some(r=>r[2]==k)&&/ · \d{4}-\d{2}-\d{2}$/.test(k)).map(k=>`<section class="box"><small>Kegiatan rutin</small><h3>${esc(k)}</h3>${foto(k)}</section>`).join('');return !x?h:h.includes('Belum ada foto')?'<div class="list gal">'+x+'</div>':h.replace(/<\/div>$/,x+'</div>')};
+// penjelasan dan tombol di menu Rutin dan Timeline
+const hias=()=>{const o=$('out');if(view=='rutin'){if(!o.querySelector('.catat'))o.insertAdjacentHTML('afterbegin','<p class="box catat">Kegiatan rutin berulang tiap periode, jadi tidak punya status. Ketuk “Sesi &amp; catatan” untuk melihat sesi yang sudah terlaksana, kehadiran, dan fotonya.</p>');
+ o.querySelectorAll('article').forEach(a=>{if(a.querySelector('.bsesi'))return;const b=document.createElement('button');b.type='button';b.className='bhadir bsesi';b.dataset.sesi=a.querySelector('h3').textContent;b.textContent='Sesi & catatan';a.append(b)})}
+ else if(view=='timeline'&&!o.querySelector('.catat'))o.insertAdjacentHTML('afterbegin','<p class="box catat">Timeline berisi kegiatan bertanggal dan berstatus. Kegiatan berulang (pengajian, Lingkar Sore, dan lainnya) ada di menu “Kegiatan rutin”.</p>')};
+new MutationObserver(hias).observe($('out'),{childList:true});hias();
+})();
+</script>
 </body></html>
