@@ -439,7 +439,7 @@ document.body.insertAdjacentHTML('beforeend','<dialog id="profil" aria-label="Pr
 const admin=()=>document.body.classList.contains('admin');
 function peranUI(){const a=admin();$('masuk').textContent=a?'🔓 Pengurus':'👤 Anggota'}
 $('masuk').onclick=()=>{const a=admin();$('pava').textContent=(namaku||'?')[0].toUpperCase();$('pnama').textContent=namaku||'Tamu';$('pperan').textContent=a?'Pengurus':'Anggota';
-$('pket').textContent=a?'Kamu bisa mengubah status, mengunggah, dan menghapus foto.':'Kamu bisa melihat agenda, status, dan galeri kegiatan.';
+$('pket').textContent=a?'Kamu bisa mengubah status, mencatat dan menghapus sesi rutin, serta mengunggah dan menghapus foto.':'Kamu bisa melihat agenda, status, dan galeri kegiatan.';
 $('paksi').textContent=a?'Keluar dari mode pengurus':'Masuk sebagai Pengurus';$('profil').showModal()};
 $('paksi').onclick=()=>{$('profil').close();if(admin()){pin='';try{localStorage.removeItem('sesiPengurus')}catch(e){}document.body.classList.remove('admin')}else gerbang(true)};
 $('pganti').onclick=()=>{$('profil').close();gerbang(false);$('nama').select()};
@@ -1309,8 +1309,29 @@ function daftar(){t='';buka(`<h2>${esc(n)}</h2><p>${daf.length?`Terlaksana ${daf
   pin=pin||await tanya('Masukkan PIN pengurus',true)||'';if(!pin)return;
   try{const j=await kirim({hadir:'catatan',kegiatan:n+' · '+d,pin,pj:$('fpjs').value,hasil:''});if(!j.ok){pin='';return kabar(j.pesan)}
    daf.push({tgl:d,pj:$('fpjs').value});REK.push([n,d]);simpan();hias();daf.sort((a,b)=>b.tgl.localeCompare(a.tgl));detail(d)}catch(x){kabar('Gagal menyimpan. Periksa koneksi.')}}}
-function detail(d){t=d;const k=n+' · '+d;buka(`<h2>${esc(n)}</h2><p>${tgl(d)}</p><button type="button" class="bhadir" data-hadir="${esc(k)}">Kehadiran &amp; catatan</button><h3>Foto sesi</h3>${foto(k)}${(FOTO[k]||[]).length||adm()?'':'<p><small>Belum ada foto untuk sesi ini.</small></p>'}<button type="button" class="sesi-b" id="ksesi">← Semua sesi</button>`);$('ksesi').onclick=daftar}
+function detail(d){t=d;const k=n+' · '+d;buka(`<h2>${esc(n)}</h2><p>${tgl(d)}</p><button type="button" class="bhadir" data-hadir="${esc(k)}">Kehadiran &amp; catatan</button><h3>Foto sesi</h3>${foto(k)}${(FOTO[k]||[]).length||adm()?'':'<p><small>Belum ada foto untuk sesi ini.</small></p>'}<button type="button" class="sesi-b" id="ksesi">← Semua sesi</button>${adm()?'<button type="button" class="sesi-b hsesi" id="hsesi">Hapus sesi ini</button>':''}`);$('ksesi').onclick=daftar;
+ const hs=$('hsesi');if(hs)hs.onclick=async()=>{const jf=(FOTO[k]||[]).length;
+  if(!await tanya(`Hapus sesi ${tgl(d)}? Kehadiran, catatan${jf?` dan ${jf} foto`:''} sesi ini ikut terhapus dan tidak bisa dikembalikan.`))return;
+  pin=pin||await tanya('Masukkan PIN pengurus',true)||'';if(!pin)return;
+  try{const j=await kirim({hadir:'hapussesi',kegiatan:k,pin});if(!j.ok){pin='';return kabar(j.pesan)}
+   daf=daf.filter(x=>x.tgl!=d);REK=REK.filter(x=>!(x[0]==n&&x[1]==d));delete FOTO[k];simpan();hias();daftar()}
+  catch(x){kabar('Gagal menghapus. Periksa koneksi.')}}}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-tsesi]');if(a)return detail(a.dataset.tsesi);const b=e.target.closest('[data-sesi]');if(b)sesi(b.dataset.sesi)});
+document.addEventListener('click',async e=>{const p=e.target.closest('[data-psesi]');if(!p)return;await sesi(p.dataset.pn);if(daf.some(x=>x.tgl==p.dataset.psesi))detail(p.dataset.psesi)});
+// lampirkan foto langsung dari kartu: sesi tanggal itu dibuat otomatis bila belum ada (catatan lama tidak ditimpa)
+document.addEventListener('change',async e=>{const el=e.target;if(!el.dataset||!el.dataset.rfoto||!el.files[0])return;
+ const nama=el.dataset.rfoto,d=el.closest('.rcepat').querySelector('input[type=date]').value,lb=el.parentNode,file=el.files[0],k=nama+' · '+d;
+ const balik=()=>{el.value='';if(lb.firstChild)lb.firstChild.textContent='Lampirkan foto'};
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){balik();return kabar('Pilih tanggal sesi dulu.')}
+ if(!API_URL){balik();return kabar('Penyimpanan belum tersambung.')}
+ pin=pin||await tanya('Masukkan PIN pengurus',true)||'';if(!pin)return balik();
+ lb.firstChild.textContent='Mengunggah…';
+ try{const dj=await kirim({hadir:'sesi',kegiatan:nama,pin:''});if(!dj.ok||!dj.sesi){balik();return kabar(dj.pesan||'Apps Script belum diperbarui.')}
+  if(!dj.sesi.some(x=>x.tgl==d)){const c=await kirim({hadir:'catatan',kegiatan:k,pin,pj:'',hasil:''});if(!c.ok){pin='';balik();return kabar(c.pesan)}REK.push([nama,d]);simpan()}
+  const data=await kecil(file),j=await kirim({pin,kegiatan:k,foto:data.split(',')[1]});
+  if(!j.ok){pin='';balik();return kabar(j.pesan)}
+  (FOTO[k]=FOTO[k]||[]).push(j.id);hias();draw()}
+ catch(x){balik();kabar('Foto gagal diunggah. Periksa koneksi atau coba foto lain.')}});
 const d0=draw;draw=function(...a){const r=d0.apply(this,a);if(L.open&&t&&$('ksesi'))detail(t);return r};
 // foto sesi rutin ikut tampil di Galeri
 const g0=galeri;galeri=function(){const h=g0(),x=Object.keys(FOTO).filter(k=>FOTO[k].length&&!A.some(r=>r[2]==k)&&/ · \d{4}-\d{2}-\d{2}$/.test(k)).map(k=>`<section class="box"><small>Kegiatan rutin</small><h3>${esc(k)}</h3>${foto(k)}</section>`).join('');return !x?h:h.includes('Belum ada foto')?'<div class="list gal">'+x+'</div>':h.replace(/<\/div>$/,x+'</div>')};
@@ -1322,16 +1343,17 @@ const bln=()=>hari().slice(0,7),hit=k=>REK.filter(x=>x[0]==k&&x[1].startsWith(bl
 const targ=k=>{const f=(R.find(r=>r[0]==k)||[])[2]||'',m=f.match(/(\d+)\s*x\s*(?:sebulan|per bulan)/i);return m?+m[1]:/per pekan|seminggu/i.test(f)?4:0};
 const stat=k=>{const n=hit(k),t=targ(k);return !t?(n?['b',`Terlaksana ${n}× bulan ini`]:['x','Sesuai kebutuhan']):n>=t?['s',`Terpenuhi · ${n} dari ${t}`]:n?['b',`Berjalan · ${n} dari ${t}`]:['k','Belum bulan ini']};
 const sesiK=k=>REK.filter(x=>x[0]==k).map(x=>x[1]).sort().reverse();
-const fotoK=k=>Object.keys(FOTO).filter(x=>x.indexOf(k+' · ')==0&&FOTO[x].length).sort().reverse().flatMap(x=>FOTO[x]);
-const mini=u=>/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u)?`<img src="${esc(u)}" alt="" loading="lazy">`:`<img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(u)}&sz=w200" alt="" loading="lazy">`;
-const prev=k=>{const s=sesiK(k),p=fotoK(k);return `<button type="button" class="rprev" data-sesi="${esc(k)}" aria-label="Buka sesi dan dokumentasi ${esc(k)}"><span class="rinfo">${s.length?`Terlaksana ${s.length}× · terakhir ${tgl(s[0])}`:'Belum ada sesi tercatat'}</span>${p.length?`<span class="rfoto">${p.slice(0,4).map(mini).join('')}${p.length>4?`<i>+${p.length-4}</i>`:''}</span>`:'<span class="rkosong">Belum ada foto dokumentasi</span>'}</button>`};
+const fotoK=k=>Object.keys(FOTO).filter(x=>x.indexOf(k+' · ')==0&&FOTO[x].length).sort().reverse().flatMap(x=>FOTO[x].map(u=>({u,key:x,tgl:x.slice(k.length+3)})));
+const mini=(f,k)=>{const im=/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(f.u)?`<img src="${esc(f.u)}" alt="" loading="lazy">`:`<img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(f.u)}&sz=w200" alt="" loading="lazy">`;return `<span class="pf"><button type="button" class="pt" data-psesi="${esc(f.tgl)}" data-pn="${esc(k)}" aria-label="Buka sesi ${esc(tgl(f.tgl))}">${im}</button><button type="button" class="px" data-hapus="${esc(f.u)}" data-k="${esc(f.key)}" aria-label="Hapus foto">×</button></span>`};
+const prev=k=>{const s=sesiK(k),p=fotoK(k);return `<div class="rprev"><button type="button" class="rinfo" data-sesi="${esc(k)}">${s.length?`Terlaksana ${s.length}× · terakhir ${tgl(s[0])}`:'Belum ada sesi tercatat'}</button>${p.length?`<span class="rfoto">${p.slice(0,4).map(f=>mini(f,k)).join('')}${p.length>4?`<button type="button" class="rlagi" data-sesi="${esc(k)}">+${p.length-4}</button>`:''}</span>`:'<span class="rkosong">Belum ada foto dokumentasi</span>'}</div>`};
+const cepat=k=>`<div class="rcepat"><input type="date" value="${hari()}" aria-label="Tanggal sesi"><label class="up">Lampirkan foto<input type="file" accept="image/*" data-rfoto="${esc(k)}"></label></div>`;
 const URUT=['Keagamaan & Pembinaan SDM','Humas & Acara','Publikasi','Kemuslimahan'];
 const grup=o=>{const l=o.querySelector('.list');if(!l)return;const m=new Map();[...l.children].forEach(a=>{const d=((a.querySelector('.tag')||{}).textContent||'Lainnya').split(', ')[0];if(!m.has(d))m.set(d,[]);m.get(d).push(a)});
  const w=document.createElement('div');w.className='rgrup';[...m].sort((x,y)=>(URUT.indexOf(x[0])+1||9)-(URUT.indexOf(y[0])+1||9)).forEach(([d,xs])=>{const h=document.createElement('p');h.className='gj';h.textContent=d;const q=document.createElement('div');q.className='list';q.append(...xs);w.append(h,q)});l.replaceWith(w)};
 const rutin=o=>{if(!o.querySelector('.catat'))o.insertAdjacentHTML('afterbegin','<p class="box catat">Kegiatan yang berulang. Ketuk satu kegiatan untuk melihat sesi yang sudah terlaksana, foto dokumentasi, dan kehadirannya. Statusnya dihitung otomatis dari sesi yang dicatat pengurus bulan ini.</p>');
  if(!o.querySelector('.rgrup'))grup(o);
  o.querySelectorAll('article').forEach(a=>{const k=a.querySelector('h3').textContent,[c,t]=stat(k);let e=a.querySelector('.rstat');if(!e){e=document.createElement('div');e.className='rstat';a.querySelector('.tag').parentElement.after(e)}
-  e.className='rstat '+c;e.textContent=t;{const pv=prev(k),o2=a.querySelector('.rprev');if(o2)o2.outerHTML=pv;else e.insertAdjacentHTML('afterend',pv)}if(!a.querySelector('.bsesi')){const b=document.createElement('button');b.type='button';b.className='bhadir bsesi';b.dataset.sesi=k;b.textContent='Buka sesi, foto & kehadiran';a.append(b)}})};
+  e.className='rstat '+c;e.textContent=t;{const pv=prev(k),o2=a.querySelector('.rprev');if(o2)o2.outerHTML=pv;else e.insertAdjacentHTML('afterend',pv);if(!a.querySelector('.rcepat'))a.querySelector('.rprev').insertAdjacentHTML('afterend',cepat(k))}if(!a.querySelector('.bsesi')){const b=document.createElement('button');b.type='button';b.className='bhadir bsesi';b.dataset.sesi=k;b.textContent='Buka sesi, foto & kehadiran';a.append(b)}})};
 const progres=o=>{if(o.querySelector('.rprog'))return;const x=R.filter(r=>targ(r[0])),s=x.filter(r=>stat(r[0])[0]=='s').length,b=x.filter(r=>stat(r[0])[0]=='b').length,p=x.length?Math.round(x.reduce((a,r)=>a+Math.min(1,hit(r[0])/targ(r[0])),0)/x.length*100):0;
  const e=document.createElement('section');e.className='box rprog';e.innerHTML=`<h3>Kegiatan rutin bulan ini</h3><div class="rbar"><i style="width:${p}%"></i></div><p>${p}% target tercapai · ${s} terpenuhi · ${b} berjalan · ${x.length-s-b} belum, dari ${x.length} kegiatan bertarget</p><details><summary>Lihat rinciannya</summary><p>${x.map(r=>`${esc(r[0])} — ${hit(r[0])} dari ${targ(r[0])}`).join('<br>')}</p></details>`;
  const f=o.firstElementChild;f?f.after(e):o.append(e)};
@@ -1371,7 +1393,7 @@ body[data-hal=isi] header small{display:none}
 /* timeline lebih ringkas */
 body[data-hal=isi] .catat{font-size:12px;line-height:1.45;padding:10px 14px!important;margin:8px 0}
 body:not(.admin) article div.step{margin:4px 0 0}
-body:not(.admin) article div.step button.now{display:inline-block!important;width:auto;padding:5px 14px;font-size:13px}
+body:not(.admin) article div.step button.now{display:inline-block!important;width:auto;padding:5px 14px;font-size:13px;min-height:0}
 .aksi{margin-top:6px}
 article .bhadir{padding:11px;margin-top:6px}
 </style>
@@ -1396,4 +1418,19 @@ new MutationObserver(isi).observe($('stat'),{childList:true});
 new MutationObserver(isi).observe(document.body,{attributes:true,attributeFilter:['data-hal']});
 })();
 </script>
+<style>
+/* kartu rutin: pratinjau, lampir cepat, hapus */
+.rprev{display:block}
+.rprev .rinfo{display:block;width:100%;min-height:36px;margin:0 0 6px;padding:0;border:0!important;background:none!important;box-shadow:none!important;text-align:left;font-size:13px;font-weight:500;color:var(--mut)}
+.rfoto{flex-wrap:wrap}
+.pf{position:relative;display:inline-block}
+.pt{display:block;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;line-height:0;min-height:0!important}
+.px{position:absolute;top:-6px;right:-6px;width:24px;height:24px;min-height:0!important;padding:0!important;border:0;border-radius:50%;background:#c0392b!important;color:#fff!important;font-size:15px;line-height:1;box-shadow:none}
+.rlagi{min-height:44px;padding:0 10px!important;border:0!important;background:none!important;box-shadow:none!important;font-size:13px;color:var(--mut)}
+body:not(.admin) .px,body:not(.admin) .rcepat{display:none!important}
+.rcepat{display:flex;gap:8px;align-items:center;margin-top:8px}
+.rcepat input[type=date]{flex:1;min-width:0;min-height:44px}
+.rcepat .up{margin:0;white-space:nowrap}
+.hsesi{margin-top:14px;color:#b3261e!important}
+</style>
 </body></html>
