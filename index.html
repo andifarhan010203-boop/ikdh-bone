@@ -1375,17 +1375,54 @@ setTimeout(segar,1200);document.addEventListener('click',e=>{if(e.target.closest
 /* ---- perapian tampilan ---- */
 main{padding-bottom:160px!important}
 .kgraf.kkos{display:none}
-#bx{display:grid;gap:12px;margin:14px 0 6px}
+#bx{display:grid;gap:14px;margin:16px 0 8px}
 body:not([data-hal=beranda]) #bx{display:none}
-#bx .box2{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 8px 22px #8aa4d433}
-#bx h3{margin:0 0 8px;font-size:16px}
-#bx .br{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
-#bx h3+.br{border-top:0}
-#bx .br b{font-weight:600}
-#bx .bar{height:6px;border-radius:9px;background:#8a8fd633;overflow:hidden;margin-top:6px}
-#bx .bar i{display:block;height:100%;background:linear-gradient(90deg,#4b3fd6,#16a47a)}
-#bx .ln{display:block;width:100%;margin-top:8px;padding:11px;border:0;border-radius:12px;background:#eceeff;color:var(--acc);font-weight:700;font-size:13px}
-html.malam #bx .ln{background:#23265a;color:#c9cbf5}
+#bx .bk{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px 16px 12px;box-shadow:0 12px 30px #6f78d426}
+#bx .bk::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,#4b3fd6,#7a5cff,#16a47a)}
+#bx .bru::before{background:linear-gradient(90deg,#16a47a,#4b3fd6)}
+#bx .bh{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
+#bx .bic{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#4b3fd6,#7a5cff);box-shadow:0 6px 14px #4b3fd655}
+#bx .bic.r{background:linear-gradient(135deg,#16a47a,#3fd6a8);box-shadow:0 6px 14px #16a47a55}
+#bx .bt{flex:1;min-width:0}
+#bx .bt h3{margin:0;font-size:17px;line-height:1.2}
+#bx .bt small{display:block;margin-top:2px;font-size:12.5px;color:var(--mut)}
+#bx .cnt{flex:none;min-width:28px;height:28px;padding:0 9px;border-radius:99px;display:grid;place-items:center;background:#eceeff;color:var(--acc);font-weight:800;font-size:13px}
+#bx .ba{display:flex;align-items:center;gap:12px;padding:11px 12px;margin-top:8px;border-radius:16px;background:linear-gradient(90deg,#f4f5ff,#fff0);border-left:4px solid #8a8fd6}
+#bx .ba.b{border-left-color:#e0a100;background:linear-gradient(90deg,#fff7e0,#fff0)}
+#bx .bd{flex:none;width:52px;height:56px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 10px #6f78d41f;line-height:1}
+#bx .bd small{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:700}
+#bx .bd b{font-size:22px;margin-top:4px;color:var(--acc)}
+#bx .bi{flex:1;min-width:0}
+#bx .bi b{display:block;font-size:15px;line-height:1.3}
+#bx .bi small{display:block;margin-top:3px;font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bx .sc{flex:none;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700}
+#bx .sc.b{background:#fff0cc;color:#7a4b00}
+#bx .sc.k{background:#e8e9fb;color:#3b3f7a}
+#bx .kos{text-align:center;padding:18px 10px 8px}
+#bx .kos span{font-size:34px;display:block}
+#bx .kos b{display:block;margin-top:6px}
+#bx .kos small{display:block;color:var(--mut);margin-top:2px}
+#bx .ug{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#bx .ub{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px 8px;border-radius:18px;background:linear-gradient(180deg,#f6f7ff,#fff0);border:1px solid var(--line)}
+#bx .ub.s{background:linear-gradient(180deg,#e9fbf3,#fff0)}
+#bx .rg{--p:0;--c:#8a8fd6;position:relative;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),#8a8fd62e 0)}
+#bx .rg::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--card)}
+#bx .rg b{position:relative;font-size:14px}
+#bx .un{font-weight:700;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#bx .ub small{font-size:12px;font-weight:700}
+#bx .ub.s small{color:#0b6b4d}
+#bx .ub.b small{color:#7a4b00}
+#bx .ub.k small{color:var(--mut)}
+#bx .ln{display:block;width:100%;margin-top:12px;min-height:44px;border:0;border-radius:14px;background:#eceeff;color:var(--acc);font-weight:700;font-size:14px}
+html.malam #bx .ba{background:linear-gradient(90deg,#20244d,#0000)}
+html.malam #bx .ba.b{background:linear-gradient(90deg,#3a2d08,#0000)}
+html.malam #bx .cnt,html.malam #bx .ln{background:#23265a;color:#c9cbf5}
+html.malam #bx .sc.b{background:#3d2e08;color:#ffd36b}
+html.malam #bx .sc.k{background:#23265a;color:#c9cbf5}
+html.malam #bx .ub{background:linear-gradient(180deg,#20244d,#0000)}
+html.malam #bx .ub.s{background:linear-gradient(180deg,#0d3a2c,#0000)}
+html.malam #bx .ub.s small{color:#7ee2b8}
+html.malam #bx .ub.b small{color:#ffd36b}
 /* halaman dalam: header lebih kecil */
 body[data-hal=isi] header{padding-top:10px;padding-bottom:6px}
 body[data-hal=isi] header img{width:40px;height:40px}
@@ -1407,11 +1444,23 @@ const bl=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+
 const targ=k=>{const f=(R.find(r=>r[0]==k)||[])[2]||'',m=f.match(/(\d+)\s*x\s*(?:sebulan|per bulan)/i);return m?+m[1]:/per pekan|seminggu/i.test(f)?4:0};
 const wk=w=>{const m=String(w).match(/Pekan\s*(\d)(?:\s*[–-]\s*(\d))?/i);return m?[+m[1],+(m[2]||m[1])]:null};
 const el=document.createElement('section');el.id='bx';$('cap').before(el);
+const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const IK={k:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+ r:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>'};
+const tg=k=>{try{const a=TGL[k];if(a)return new Date(Date.UTC(...a))}catch(e){}return null};
 const isi=()=>{const d=new Date(),p=Math.min(4,Math.ceil(d.getDate()/7)),bulan=BLN[d.getMonth()]+' '+d.getFullYear(),rk=rek();
- const ag=A.filter(r=>r[0]==bulan&&r[5]!='Selesai'&&(w=>w&&p>=w[0]&&p<=w[1])(wk(r[1]))).slice(0,4);
- const rt=R.filter(r=>targ(r[0])).slice(0,4);
- el.innerHTML=`<div class="box2"><h3>Agenda pekan ini</h3>${ag.length?ag.map(r=>`<div class="br"><span><b>${e2(r[2])}</b><br><small>${e2(r[1])} · ${e2(r[3])}</small></span><small>${e2(r[5])}</small></div>`).join(''):'<p><small>Tidak ada agenda pada pekan ini.</small></p>'}<button type="button" class="ln" data-go="timeline">Buka Timeline</button></div>`
- +(rt.length?`<div class="box2"><h3>Rutin bulan ini</h3>${rt.map(r=>{const n=rk.filter(x=>x[0]==r[0]&&x[1].startsWith(bl())).length,t=targ(r[0]);return `<div class="br"><span style="flex:1"><b>${e2(r[0])}</b><div class="bar"><i style="width:${Math.min(100,Math.round(n/t*100))}%"></i></div></span><small>${n} dari ${t}</small></div>`}).join('')}<button type="button" class="ln" data-go="rutin">Lihat semua rutin</button></div>`:'')};
+ const semua=A.filter(r=>r[0]==bulan&&r[5]!='Selesai'&&(w=>w&&p>=w[0]&&p<=w[1])(wk(r[1]))).sort((x,y)=>{const a=tg(x[2]),b=tg(y[2]);return a&&b?a-b:a?-1:b?1:0});
+ const ag=semua.slice(0,4),rt=R.filter(r=>targ(r[0])).slice(0,4);
+ const hit=r=>rk.filter(x=>x[0]==r[0]&&x[1].startsWith(bl())).length;
+ const baris=r=>{const t=tg(r[2]),w=wk(r[1]),jam=(typeof JAM!='undefined'&&JAM[r[2]])||'',tmp=(typeof TEMPAT!='undefined'&&TEMPAT[r[2]])||'',dv=String(r[3]).split(', ').filter(Boolean),st=r[5]=='Berjalan'?'b':'k';
+  const lc=t?`<span class="bd"><small>${BLN[t.getUTCMonth()]}</small><b>${t.getUTCDate()}</b></span>`:`<span class="bd"><small>Pekan</small><b>${w?(w[0]==w[1]?w[0]:w[0]+'–'+w[1]):'·'}</b></span>`;
+  const meta=[jam&&jam+' WITA',tmp].filter(Boolean).join(' · '),dvt=dv.slice(0,2).join(', ')+(dv.length>2?' +'+(dv.length-2):'');
+  return `<div class="ba ${st}">${lc}<span class="bi"><b>${e2(r[2])}</b><small>${e2(dvt+(meta?' · '+meta:''))}</small></span><span class="sc ${st}">${e2(r[5])}</span></div>`};
+ const ubin=r=>{const n=hit(r),t=targ(r[0]),pr=Math.min(100,Math.round(n/t*100)),c=n>=t?'s':n?'b':'k',col={s:'#16a47a',b:'#e0a100',k:'#8a8fd6'}[c],lb={s:'Terpenuhi',b:'Berjalan',k:'Belum bulan ini'}[c];
+  return `<div class="ub ${c}"><span class="rg" role="img" aria-label="${n} dari ${t}" style="--p:${pr};--c:${col}"><b>${n}/${t}</b></span><span class="un">${e2(r[0])}</span><small>${lb}</small></div>`};
+ const ok=rt.filter(r=>hit(r)>=targ(r[0])).length;
+ el.innerHTML=`<div class="bk bag"><div class="bh"><span class="bic">${IK.k}</span><span class="bt"><h3>Agenda pekan ini</h3><small>Pekan ${p} · ${BULAN[d.getMonth()]} ${d.getFullYear()}</small></span>${semua.length?`<span class="cnt" aria-label="${semua.length} agenda">${semua.length}</span>`:''}</div>${ag.length?ag.map(baris).join(''):'<div class="kos"><span aria-hidden="true">🗓️</span><b>Pekan ini belum ada agenda</b><small>Kegiatan berikutnya bisa dilihat di Timeline.</small></div>'}<button type="button" class="ln" data-go="timeline">Buka Timeline →</button></div>`
+ +(rt.length?`<div class="bk bru"><div class="bh"><span class="bic r">${IK.r}</span><span class="bt"><h3>Rutin bulan ini</h3><small>${BULAN[d.getMonth()]} ${d.getFullYear()} · ${ok} dari ${rt.length} terpenuhi</small></span></div><div class="ug">${rt.map(ubin).join('')}</div><button type="button" class="ln" data-go="rutin">Lihat semua rutin →</button></div>`:'')};
 el.onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=b.dataset.go=='rutin'?$('nav').querySelector('[data-v=rutin]'):document.querySelector('#bawah [data-go=timeline]');if(t)t.click()};
 isi();setTimeout(isi,1500);setTimeout(isi,4500);
 new MutationObserver(isi).observe($('stat'),{childList:true});
