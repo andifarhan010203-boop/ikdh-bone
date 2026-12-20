@@ -1,29 +1,20 @@
 {
- "name": "IKDH Bone",
- "short_name": "IKDH Bone",
- "start_url": "./",
- "scope": "./",
- "display": "standalone",
- "background_color": "#03152f",
- "theme_color": "#03152f",
- "icons": [
-  {
-   "src": "icon-192.png",
-   "sizes": "192x192",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "icon-maskable-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "maskable"
-  }
- ]
+  "id": "./",
+  "name": "IKDH Bone",
+  "short_name": "IKDH Bone",
+  "description": "Timeline kegiatan, kehadiran, dan kas IKDH Cabang Bone.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f4ff",
+  "theme_color": "#f3f4ff",
+  "categories": ["productivity", "education"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }
