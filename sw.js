@@ -1,6 +1,6 @@
 // Tampilkan yang tersimpan dulu agar cepat, lalu perbarui di belakang (versi baru tampil pada pembukaan berikutnya).
 // NAIKKAN nomor versi di bawah setiap kali Anda mengunggah index.html baru.
-const NAMA = 'ikdh-v10';
+const NAMA = 'ikdh-v11';
 const AWAL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(
