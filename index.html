@@ -712,25 +712,42 @@ button:active,.up:active,.aksi a:active,summary:active,.total:active{transform:n
 (()=>{document.body.insertAdjacentHTML('beforeend','<dialog id="lembar"><div id="lisi"></div><form method="dialog"><button class="rtutup">Tutup</button></form></dialog>');
 const L=$('lembar'),I=$('lisi'),buka=t=>{I.innerHTML=t;if(!L.open)L.showModal()};
 const skel=n=>'<div class="skel s1"></div>'+'<div class="skel"></div>'.repeat(n||2)+'<div class="skel s2"></div>';
-async function hadir(k,o={}){const adm=document.body.classList.contains('admin');
+window.__lbSeq=0;L.addEventListener('close',()=>{window.__lbSeq++});
+const hidup=my=>my==window.__lbSeq&&L.open;
+const WAKTU=t=>new Date(t+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+async function hadir(k,o={}){const my=++window.__lbSeq,adm=document.body.classList.contains('admin');
 if(!API_URL)return buka('<p>Penyimpanan belum tersambung.</p>');
-const tulis=!!o.hadir,ck='hadirC:'+k+(adm?'a':'u');let c=null;if(!tulis)try{c=JSON.parse(localStorage.getItem(ck)||'null')}catch(e){}
-const gambar=j=>{let pilih='';try{pilih=localStorage.getItem('hadir:'+k)||''}catch(e){}
-buka(`<h2>${esc(k)}</h2><div class="dua"><div><b>${j.ikut}</b>ikut</div><div><b>${j.tidak}</b>tidak ikut</div></div>
-<p>Kamu, ${esc(namaku)}, akan ikut?</p><div class="yt"><button type="button" data-ikut="1" class="${pilih=='1'?'on':''}">Ikut</button><button type="button" data-ikut="0" class="${pilih=='0'?'on':''}">Tidak ikut</button></div>
-${adm?`<h3>Daftar hadir</h3><p>${j.daftar.map(x=>`${esc(x[0])} — ${esc(x[1])}`).join('<br>')||'Belum ada yang mengisi.'}</p><form id="fcat"><input id="fpj" maxlength="60" placeholder="Penanggung jawab" aria-label="Penanggung jawab" value="${esc(j.pj)}"><textarea id="fhasil" rows="4" maxlength="600" placeholder="Catatan hasil kegiatan" aria-label="Catatan hasil">${esc(j.hasil)}</textarea><button class="rtutup">Simpan catatan</button></form>`
-:`<h3>Penanggung jawab</h3><p>${esc(j.pj)||'Belum ditentukan'}</p><h3>Catatan hasil</h3><p>${esc(j.hasil)||'Belum ada'}</p>`}`);
-I.querySelectorAll('[data-ikut]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('hadir:'+k,b.dataset.ikut)}catch(e){}I.querySelectorAll('[data-ikut]').forEach(x=>x.classList.toggle('on',x==b));navigator.vibrate?.(12);hadir(k,{hadir:'kirim',nama:namaku,ikut:b.dataset.ikut=='1'})});
-if(adm)$('fcat').onsubmit=e=>{e.preventDefault();hadir(k,{hadir:'catatan',pj:$('fpj').value,hasil:$('fhasil').value})}};
-if(c){gambar(c);I.insertAdjacentHTML('afterbegin','<p class="kmuat">Memperbarui…</p>')}else if(!tulis)buka(`<h2>${esc(k)}</h2>`+skel(2));
+const tulis=!!o.hadir,ck='hadirC:'+k+(adm?'a':'u'),msg={catatan:'Catatan tersimpan ✓',kirim:'Pilihanmu tersimpan ✓',tarik:'Pilihanmu dibatalkan'}[o.hadir]||'';let c=null;if(!tulis)try{c=JSON.parse(localStorage.getItem(ck)||'null')}catch(e){}
+const gambar=(j,pesan)=>{let pilih='';try{pilih=localStorage.getItem('hadir:'+k)||''}catch(e){}
+ const nm=k.match(/^(.+) · (\d{4}-\d{2}-\d{2})$/),judul=nm?nm[1]:k,tg=nm?WAKTU(nm[2]):'',tot=j.ikut+j.tidak,pi=tot?Math.round(j.ikut/tot*100):0;
+ const dft=adm?j.daftar:[],yL=dft.filter(x=>x[1]=='Ikut'),nL=dft.filter(x=>x[1]!='Ikut'),pil=(a,c)=>a.length?a.map(x=>`<span class="hd-pil ${c}">${esc(x[0])}</span>`).join(''):'<span class="hd-kos">Belum ada</span>';
+ buka(`<div class="hd"><div class="hd-kep"><span class="hd-ik" aria-hidden="true">✓</span><h2>${esc(judul)}</h2>${tg?`<p class="hd-tgl">${esc(tg)}</p>`:''}</div>
+${pesan?`<p class="hd-ok" role="status">${pesan}</p>`:''}
+<div class="hd-rek"><div class="hd-ang"><div><b>${j.ikut}</b><span>ikut</span></div><div><b>${j.tidak}</b><span>tidak ikut</span></div></div><div class="hd-bar" role="img" aria-label="${j.ikut} ikut dan ${j.tidak} tidak ikut"><i style="width:${pi}%"></i></div></div>
+<div class="hd-saya"><p class="hd-tanya">Kamu, <b>${esc(namaku)}</b>, akan ikut?</p>
+<div class="yt"><button type="button" data-ikut="1" class="${pilih=='1'?'on':''}" aria-pressed="${pilih=='1'}">Ikut</button><button type="button" data-ikut="0" class="${pilih=='0'?'on t':''}" aria-pressed="${pilih=='0'}">Tidak ikut</button></div>
+<p class="hd-st" id="hst">${pilih?`Pilihanmu: <b>${pilih=='1'?'Ikut':'Tidak ikut'}</b> · <button type="button" class="hd-batal" id="hbatal">Batalkan pilihan</button>`:'Belum memilih. Kamu bisa mengubah atau membatalkannya kapan saja.'}</p></div>
+<section class="hd-kartu"><h3>Penanggung jawab</h3><p>${esc(j.pj)||'<span class="hd-kos">Belum ditentukan</span>'}</p></section>
+<section class="hd-kartu"><h3>Catatan hasil</h3><p>${esc(j.hasil)||'<span class="hd-kos">Belum ada catatan</span>'}</p></section>
+${adm?`<section class="hd-kartu"><h3>Daftar hadir</h3><p class="hd-sub">Ikut (${yL.length})</p><div class="hd-pils">${pil(yL,'y')}</div><p class="hd-sub">Tidak ikut (${nL.length})</p><div class="hd-pils">${pil(nL,'n')}</div></section>
+<form id="fcat" class="hd-form"><h3>Catatan kegiatan</h3><label>Penanggung jawab<input id="fpj" maxlength="60" value="${esc(j.pj)}"></label><label>Catatan hasil<textarea id="fhasil" rows="4" maxlength="600">${esc(j.hasil)}</textarea></label><small id="hhit">0 / 600</small><button class="hd-simpan">Simpan catatan</button></form>`:''}</div>`);
+ const tanda=x=>I.querySelectorAll('[data-ikut]').forEach(b=>{const on=b.dataset.ikut==x;b.classList.toggle('on',on);b.classList.toggle('t',on&&x=='0');b.setAttribute('aria-pressed',on)});
+ const kirimIkut=v=>{try{localStorage.setItem('hadir:'+k,v)}catch(e){}navigator.vibrate?.(12);tanda(v);const z=$('hst');if(z)z.textContent='Menyimpan…';hadir(k,{hadir:'kirim',nama:namaku,ikut:v=='1'})};
+ const batal=()=>{try{localStorage.removeItem('hadir:'+k)}catch(e){}navigator.vibrate?.(12);tanda('');const z=$('hst');if(z)z.textContent='Membatalkan…';hadir(k,{hadir:'tarik',nama:namaku})};
+ I.querySelectorAll('[data-ikut]').forEach(b=>b.onclick=()=>b.classList.contains('on')?batal():kirimIkut(b.dataset.ikut));
+ const hb=$('hbatal');if(hb)hb.onclick=batal;
+ if(adm){const ta=$('fhasil'),ht=$('hhit'),hit=()=>ht.textContent=ta.value.length+' / 600';hit();ta.oninput=hit;$('fcat').onsubmit=e=>{e.preventDefault();hadir(k,{hadir:'catatan',pj:$('fpj').value,hasil:$('fhasil').value})}}};
+if(c){gambar(c);I.insertAdjacentHTML('afterbegin','<p class="kmuat">Memperbarui…</p>')}else if(!tulis)buka(`<div class="hd"><div class="hd-kep"><h2>${esc(k)}</h2></div>`+skel(2)+'</div>');
 try{const j=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({hadir:'lihat',kegiatan:k,pin:adm?pin:'',...o})})).json();
+if(j.ok&&j.ikut!==undefined)try{localStorage.setItem(ck,JSON.stringify(j))}catch(e){}
+if(!hidup(my))return;
 if(!j.ok)return buka(`<p>${esc(j.pesan)}</p>`);if(j.ikut===undefined)return buka('<p>Apps Script belum diperbarui.</p>');
-try{localStorage.setItem(ck,JSON.stringify(j))}catch(e){}gambar(j)}
-catch(e){if(c){const m=I.querySelector('.kmuat');if(m){m.textContent='Tidak tersambung. Menampilkan data tersimpan.';m.classList.add('galat')}}else if(!tulis)buka('<p>Tidak bisa terhubung. Periksa koneksi.</p>')}}
-async function dokumen(){let d=null;try{d=JSON.parse(localStorage.getItem('cacheDok')||'null')}catch(e){}
+gambar(j,msg)}
+catch(e){if(!hidup(my))return;if(c){const m=I.querySelector('.kmuat');if(m){m.textContent='Tidak tersambung. Menampilkan data tersimpan.';m.classList.add('galat')}}else if(!tulis)buka('<p>Tidak bisa terhubung. Periksa koneksi.</p>')}}
+async function dokumen(){const my=++window.__lbSeq;let d=null;try{d=JSON.parse(localStorage.getItem('cacheDok')||'null')}catch(e){}
 const tampilD=x=>buka('<h2>Dokumen</h2>'+(x.filter(r=>/^https:\/\//.test(r[1])).map(r=>`<a class="dok" href="${esc(r[1])}" target="_blank" rel="noopener">${esc(r[0])} ›</a>`).join('')||'<p>Belum ada dokumen. Pengurus dapat menambahkannya di tab “Dokumen” pada spreadsheet.</p>'));
 if(d)tampilD(d);else buka('<h2>Dokumen</h2>'+skel(3));
-try{const baru=baris(await ambil('Dokumen'),'Judul',2);try{localStorage.setItem('cacheDok',JSON.stringify(baru))}catch(e){}tampilD(baru)}catch(e){if(!d)tampilD([])}}
+try{const baru=baris(await ambil('Dokumen'),'Judul',2);try{localStorage.setItem('cacheDok',JSON.stringify(baru))}catch(e){}if(hidup(my))tampilD(baru)}catch(e){if(!d&&hidup(my))tampilD([])}}
 if(SHEET_ID)setTimeout(()=>ambil('Dokumen').then(t=>{try{localStorage.setItem('cacheDok',JSON.stringify(baris(t,'Judul',2)))}catch(e){}}).catch(()=>{}),4500);
 addEventListener('click',e=>{if(e.target.closest('[data-v=dok]')){e.stopImmediatePropagation();dokumen();return}const t=e.target.closest('[data-hadir]');if(t)hadir(t.dataset.hadir)},true);
 const tombol=()=>$('out').querySelectorAll('article').forEach(a=>{const k=a.querySelector('h3').textContent;if(a.querySelector('.step')&&!a.querySelector('[data-hadir]')){const b=document.createElement('button');b.type='button';b.className='bhadir';b.dataset.hadir=k;b.textContent='Kehadiran & catatan';a.append(b)}});
@@ -965,7 +982,28 @@ K.push(
 ['Jangan sekali-kali meninggalkan sejarah.','Ir. Soekarno'],
 ['Betapa menakjubkan bahwa tak seorang pun perlu menunggu sesaat pun untuk mulai memperbaiki dunia.','Anne Frank'],
 ['Satu anak, satu guru, satu buku, dan satu pena dapat mengubah dunia.','Malala Yousafzai'],
-['Meski dunia penuh dengan penderitaan, dunia juga penuh dengan upaya mengatasinya.','Helen Keller']);
+['Meski dunia penuh dengan penderitaan, dunia juga penuh dengan upaya mengatasinya.','Helen Keller'],
+['Orang yang paling lemah adalah yang tak mampu mendapatkan sahabat, dan lebih lemah lagi yang menyia-nyiakan sahabat yang telah ia dapatkan.','Imam Ali bin Abi Thalib, Nahjul Balaghah'],
+['Nilai setiap orang adalah apa yang ia kuasai dengan baik.','Imam Ali bin Abi Thalib, Nahjul Balaghah'],
+['Semakin bijak seseorang, semakin sedikit bicaranya.','Imam Ali bin Abi Thalib, Nahjul Balaghah'],
+['Demi masa. Sesungguhnya manusia benar-benar dalam kerugian, kecuali orang-orang yang beriman dan mengerjakan kebajikan, serta saling menasihati untuk kebenaran dan kesabaran.','QS. Al-‘Asr: 1–3'],
+['Dan katakanlah, “Ya Tuhanku, tambahkanlah ilmu kepadaku.”','QS. Thaha: 114'],
+['Sesungguhnya yang paling mulia di antara kamu di sisi Allah ialah orang yang paling bertakwa.','QS. Al-Hujurat: 13'],
+['Dan berpegangteguhlah kamu semuanya pada tali Allah, dan janganlah kamu bercerai-berai.','QS. Ali Imran: 103'],
+['Senyummu di hadapan saudaramu adalah sedekah.','HR. Tirmidzi'],
+['Barangsiapa menunjukkan kepada kebaikan, maka ia mendapat pahala seperti pelakunya.','HR. Muslim'],
+['Permudahlah dan jangan mempersulit; berilah kabar gembira dan jangan membuat orang lari.','HR. Bukhari dan Muslim'],
+['Seorang muslim adalah orang yang kaum muslimin selamat dari lisan dan tangannya.','HR. Bukhari dan Muslim'],
+['Hanyut saling menarik, rebah saling menegakkan, khilaf saling mengingatkan.','Pappaseng Bugis Bone: Mali siparappe, rebba sipatokkong, malilu sipakainge'],
+['Tidak semua dari kita dapat melakukan hal-hal besar, tetapi kita dapat melakukan hal-hal kecil dengan cinta yang besar.','Bunda Teresa'],
+['Akar pendidikan itu pahit, tetapi buahnya manis.','Aristoteles'],
+['Apa yang menghalangi jalan, justru menjadi jalan itu sendiri.','Marcus Aurelius, Meditations'],
+['Bangsa yang besar adalah bangsa yang menghargai jasa para pahlawannya.','Ir. Soekarno'],
+['Optimisme adalah keyakinan yang menuntun pada pencapaian; tak ada yang dapat dikerjakan tanpa harapan dan percaya diri.','Helen Keller'],
+['Menjaga ayat di dada, menjaga adab dalam langkah.','Semangat IKDH Bone'],
+['Hadir adalah bentuk paling sederhana dari rasa peduli.','Semangat IKDH Bone'],
+['Organisasi tumbuh ketika setiap anggota merasa dibutuhkan.','Semangat IKDH Bone'],
+['Tidak ada kegiatan yang kecil bila dikerjakan dengan niat yang besar.','Semangat IKDH Bone']);
 for(let i=K.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[K[i],K[j]]=[K[j],K[i]]}
 const el=document.createElement('div');el.id='kata';el.setAttribute('aria-live','polite');const dlg=document.createElement('dialog');dlg.id='kdlg';dlg.append(el);document.body.append(dlg);dlg.addEventListener('click',e=>{if(e.target==dlg)dlg.close()});
 const st=document.createElement('button');st.id='kstrip';st.type='button';st.setAttribute('aria-label','Buka kata hari ini');document.querySelector('header').after(st);st.onclick=()=>{dlg.showModal()};
@@ -1301,10 +1339,11 @@ const tgl=t=>new Date(t+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',m
 const hari=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const buka=h=>{I.innerHTML=h;if(!L.open)L.showModal()},kirim=o=>fetch(API_URL,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json());
 let n='',t='',daf=[];
-async function sesi(nama){n=nama;t='';buka(`<h2>${esc(n)}</h2><p class="kmuat">Memuat sesi…</p>`);
+async function sesi(nama){const my=++window.__lbSeq;n=nama;t='';buka(`<h2>${esc(n)}</h2><p class="kmuat">Memuat sesi…</p>`);const hid=()=>my==window.__lbSeq&&L.open;
  if(!API_URL)return buka('<p>Penyimpanan belum tersambung.</p>');
- try{const j=await kirim({hadir:'sesi',kegiatan:n,pin:''});if(!j.ok)return buka(`<p>${esc(j.pesan)}</p>`);if(!j.sesi)return buka('<p>Apps Script belum diperbarui.</p>');daf=j.sesi;REK=REK.filter(x=>x[0]!=n).concat(daf.map(s=>[n,s.tgl]));simpan();daftar()}
- catch(e){buka('<p>Tidak bisa terhubung. Periksa koneksi.</p>')}}
+ try{const j=await kirim({hadir:'sesi',kegiatan:nama,pin:''});if(j.ok&&j.sesi){REK=REK.filter(x=>x[0]!=nama).concat(j.sesi.map(s=>[nama,s.tgl]));simpan();hias()}
+  if(!hid())return;if(!j.ok)return buka(`<p>${esc(j.pesan)}</p>`);if(!j.sesi)return buka('<p>Apps Script belum diperbarui.</p>');daf=j.sesi;daftar()}
+ catch(e){if(hid())buka('<p>Tidak bisa terhubung. Periksa koneksi.</p>')}}
 function daftar(){t='';buka(`<h2>${esc(n)}</h2><p>${daf.length?`Terlaksana ${daf.length} kali · terakhir ${tgl(daf[0].tgl)}`:'Belum ada sesi tercatat.'}</p>`+daf.map(s=>`<button type="button" class="sesi-b" data-tsesi="${s.tgl}"><span>${tgl(s.tgl)}</span><small>${esc(s.pj)}${(FOTO[n+' · '+s.tgl]||[]).length?' · '+FOTO[n+' · '+s.tgl].length+' foto':''}</small></button>`).join('')+(adm()?`<form class="fsesi" id="fsesi"><h3>Catat sesi baru</h3><input type="date" id="fts" value="${hari()}" required><input id="fpjs" maxlength="60" placeholder="Penanggung jawab (angkatan)"><button class="rtutup">Buat sesi</button></form>`:'<p><small>Sesi dicatat pengurus setelah kegiatan terlaksana.</small></p>'));
  const f=$('fsesi');if(f)f.onsubmit=async e=>{e.preventDefault();const d=$('fts').value;if(daf.some(s=>s.tgl==d))return detail(d);
   pin=pin||await tanya('Masukkan PIN pengurus',true)||'';if(!pin)return;
@@ -1318,7 +1357,7 @@ function detail(d){t=d;const k=n+' · '+d;buka(`<h2>${esc(n)}</h2><p>${tgl(d)}</
    daf=daf.filter(x=>x.tgl!=d);REK=REK.filter(x=>!(x[0]==n&&x[1]==d));delete FOTO[k];simpan();hias();daftar()}
   catch(x){kabar('Gagal menghapus. Periksa koneksi.')}}}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-tsesi]');if(a)return detail(a.dataset.tsesi);const b=e.target.closest('[data-sesi]');if(b)sesi(b.dataset.sesi)});
-document.addEventListener('click',async e=>{const p=e.target.closest('[data-psesi]');if(!p)return;await sesi(p.dataset.pn);if(daf.some(x=>x.tgl==p.dataset.psesi))detail(p.dataset.psesi)});
+document.addEventListener('click',async e=>{const p=e.target.closest('[data-psesi]');if(!p)return;await sesi(p.dataset.pn);if(L.open&&daf.some(x=>x.tgl==p.dataset.psesi))detail(p.dataset.psesi)});
 // lampirkan foto langsung dari kartu: sesi tanggal itu dibuat otomatis bila belum ada (catatan lama tidak ditimpa)
 document.addEventListener('change',async e=>{const el=e.target;if(!el.dataset||!el.dataset.rfoto||!el.files[0])return;
  const nama=el.dataset.rfoto,d=el.closest('.rcepat').querySelector('input[type=date]').value,lb=el.parentNode,file=el.files[0],k=nama+' · '+d;
@@ -1615,4 +1654,50 @@ $('kbag').onclick=async()=>{if(!blob)return;const f=new File([blob],'ikdh-kutipa
 window.bukaStory=(k,idx)=>{cur=k;const s=ld('stTema');tema=s!==null&&TEMA[+s]?+s:((idx%TEMA.length)+TEMA.length)%TEMA.length;panel();D.showModal();gambar()};
 })();
 </script>
+<style>
+/* ===== Kehadiran & catatan ===== */
+.hd{text-align:left}
+.hd-kep{text-align:center;margin-bottom:12px}
+.hd-ik{display:inline-grid;place-items:center;width:44px;height:44px;margin-bottom:8px;border-radius:15px;color:#fff;font-weight:800;background:linear-gradient(135deg,#4b3fd6,#7a5cff);box-shadow:0 6px 14px #4b3fd655}
+.hd h2{margin:0;font:800 19px/1.25 'Outfit',sans-serif}
+.hd-tgl{margin:4px 0 0;font-size:12.5px;color:var(--mut)}
+.hd-ok{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#d9f5e8;color:#0b6b4d;font-weight:700;font-size:13px;text-align:center;overflow:hidden;animation:hdok 3.2s forwards}
+@keyframes hdok{0%,75%{opacity:1;max-height:60px}100%{opacity:0;max-height:0;padding-top:0;padding-bottom:0;margin-bottom:0}}
+.hd-rek{padding:12px 14px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(135deg,#f4f5ff,#fff0)}
+.hd-ang{display:grid;grid-template-columns:1fr 1fr;text-align:center}
+.hd-ang b{display:block;font:800 28px 'Outfit',sans-serif;color:var(--acc)}
+.hd-ang div:last-child b{color:var(--mut)}
+.hd-ang span{font-size:12px;color:var(--mut)}
+.hd-bar{height:8px;margin-top:10px;border-radius:99px;background:#8a8fd62e;overflow:hidden}
+.hd-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#16a47a,#3fd6a8);transition:width .4s}
+.hd-saya{margin:14px 0}
+.hd-tanya{margin:0 0 8px;font-size:14px}
+.hd .yt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hd .yt button{min-height:50px;border:2px solid var(--line);border-radius:16px;background:transparent;color:var(--ink);font-weight:700;font-size:14.5px}
+.hd .yt button.on{background:#22c58b!important;border-color:#22c58b!important;color:#052e1f!important}
+.hd .yt button.on.t{background:#ffe3df!important;border-color:#e5564a!important;color:#8a1c12!important}
+.hd-st{margin:8px 0 0;font-size:12.5px;color:var(--mut);text-align:center}
+.hd-batal{min-height:36px;padding:6px 4px;border:0;background:none;color:#c0392b;font-weight:700;font-size:12.5px;text-decoration:underline}
+.hd-kartu{margin-top:10px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.hd-kartu h3{margin:0 0 4px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.hd-kartu p{margin:0;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.hd-kos{color:var(--mut);font-style:italic;font-size:13px}
+.hd-kartu p.hd-sub{margin:8px 0 4px;font-size:12px;font-weight:700;color:var(--mut)}
+.hd-pils{display:flex;flex-wrap:wrap;gap:6px}
+.hd-pil{padding:4px 10px;border-radius:99px;font-size:12.5px;font-weight:600}
+.hd-pil.y{background:#d9f5e8;color:#0b6b4d}
+.hd-pil.n{background:#eceeff;color:#3b3f7a}
+.hd-form{margin-top:12px;padding:14px;border-radius:18px;border:1.5px dashed var(--acc)}
+.hd-form h3{margin:0 0 2px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.hd-form label{display:block;margin-top:8px;font-size:12px;font-weight:700;color:var(--mut)}
+.hd-form input,.hd-form textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:14px;box-sizing:border-box}
+.hd-form small{display:block;margin-top:2px;text-align:right;color:var(--mut)}
+.hd-form button.hd-simpan{display:block;width:100%;min-height:48px;margin-top:10px;border:0;border-radius:99px;color:#fff;font-weight:800;background:linear-gradient(90deg,#1b1d52,#4b3fd6)}
+html.malam .hd-ok{background:#0d3a2c;color:#7ee2b8}
+html.malam .hd-rek{background:linear-gradient(135deg,#20244d,#0000)}
+html.malam .hd-pil.y{background:#0d3a2c;color:#7ee2b8}
+html.malam .hd-pil.n{background:#23265a;color:#c9cbf5}
+html.malam .hd .yt button.on.t{background:#4a1d1a!important;color:#ffb4aa!important;border-color:#ff7a6b!important}
+html.malam .hd-batal{color:#ff9d92}
+</style>
 </body></html>
