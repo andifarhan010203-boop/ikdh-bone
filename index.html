@@ -745,8 +745,8 @@ if(!j.ok)return buka(`<p>${esc(j.pesan)}</p>`);if(j.ikut===undefined)return buka
 gambar(j,msg)}
 catch(e){if(!hidup(my))return;if(c){const m=I.querySelector('.kmuat');if(m){m.textContent='Tidak tersambung. Menampilkan data tersimpan.';m.classList.add('galat')}}else if(!tulis)buka('<p>Tidak bisa terhubung. Periksa koneksi.</p>')}}
 async function dokumen(){const my=++window.__lbSeq;let d=null;try{d=JSON.parse(localStorage.getItem('cacheDok')||'null')}catch(e){}
-const tampilD=x=>buka('<h2>Dokumen</h2>'+(x.filter(r=>/^https:\/\//.test(r[1])).map(r=>`<a class="dok" href="${esc(r[1])}" target="_blank" rel="noopener">${esc(r[0])} ›</a>`).join('')||'<p>Belum ada dokumen. Pengurus dapat menambahkannya di tab “Dokumen” pada spreadsheet.</p>'));
-if(d)tampilD(d);else buka('<h2>Dokumen</h2>'+skel(3));
+const tampilD=x=>buka('<h2>Dokumen</h2>'+tabDok()+(x.filter(r=>/^https:\/\//.test(r[1])).map(r=>`<a class="dok" href="${esc(r[1])}" target="_blank" rel="noopener">${esc(r[0])} ›</a>`).join('')||'<p>Belum ada dokumen. Pengurus dapat menambahkannya di tab “Dokumen” pada spreadsheet.</p>'));
+if(d)tampilD(d);else buka('<h2>Dokumen</h2>'+tabDok()+skel(3));
 try{const baru=baris(await ambil('Dokumen'),'Judul',2);try{localStorage.setItem('cacheDok',JSON.stringify(baru))}catch(e){}if(hidup(my))tampilD(baru)}catch(e){if(!d&&hidup(my))tampilD([])}}
 if(SHEET_ID)setTimeout(()=>ambil('Dokumen').then(t=>{try{localStorage.setItem('cacheDok',JSON.stringify(baris(t,'Judul',2)))}catch(e){}}).catch(()=>{}),4500);
 addEventListener('click',e=>{if(e.target.closest('[data-v=dok]')){e.stopImmediatePropagation();dokumen();return}const t=e.target.closest('[data-hadir]');if(t)hadir(t.dataset.hadir)},true);
@@ -1700,4 +1700,57 @@ html.malam .hd-pil.n{background:#23265a;color:#c9cbf5}
 html.malam .hd .yt button.on.t{background:#4a1d1a!important;color:#ffb4aa!important;border-color:#ff7a6b!important}
 html.malam .hd-batal{color:#ff9d92}
 </style>
+<style>
+.tabd{display:flex;gap:6px;margin:6px 0 12px}.tabd button{flex:1;padding:10px;border:0;border-radius:12px;background:var(--card);color:var(--ink);font-weight:600;font-size:13px;box-shadow:0 2px 6px #8a8fd633}.tabd button.on{background:var(--acc);color:#fff}
+.fang{display:grid;gap:8px}.fang input:not([type=checkbox]),.fang select{min-width:0!important;width:100%;box-sizing:border-box}.fang label{display:flex;gap:8px;align-items:flex-start;font-size:13px}.fang label input{flex:none;margin-top:3px}.fang [hidden]{display:none}
+.ang-b{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.ang-b small{display:block;color:var(--mut)}.ang-b a,.ang-b button{flex:none;padding:7px 12px;border:0;border-radius:99px;background:#d9f5e8;color:#0b6b4d;font-weight:700;font-size:12px;text-decoration:none}.ang-b button{background:#fde1e1;color:#9b1c1c}
+.ang-f{display:flex;gap:8px;margin:8px 0}.ang-f input,.ang-f select{min-width:0!important;flex:1;box-sizing:border-box}
+</style>
+<script>
+// Anggota: data diri dulu, lalu daftar anggota (di samping Dokumen)
+(()=>{
+const L=$('lembar'),I=$('lisi'),adm=()=>document.body.classList.contains('admin')&&!!pin;
+const kirim=o=>fetch(API_URL,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json());
+const ls=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},sl=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const buka=h=>{I.innerHTML=h;if(!L.open)L.showModal()};
+const tab=a=>`<div class="tabd"><button type="button" data-tabd="dok" class="${a?'':'on'}">Dokumen</button><button type="button" data-tabd="ang" class="${a?'on':''}">Anggota</button></div>`;
+window.tabDok=()=>tab(0);
+let tok=ls('anggotaTok'),daf=[],saya=null;
+try{saya=JSON.parse(ls('anggotaSaya')||'null')}catch(e){}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-tabd]');if(b){if(b.dataset.tabd=='ang')anggota();else{window.__lbSeq=(window.__lbSeq||0)+1;$('nav').querySelector('[data-v=dok]').click()}return}
+ const h=e.target.closest('[data-hapusang]');if(h){if(!await tanya('Hapus data anggota ini?',false))return;try{const j=await kirim({anggota:'hapus',id:h.dataset.hapusang,pin});if(!j.ok)return kabar(j.pesan);daf=daf.filter(x=>x.id!=h.dataset.hapusang);isiDaftar()}catch(x){kabar('Gagal menghapus. Periksa koneksi.')}}
+ const t=e.target.closest('[data-angform]');if(t)form(t.dataset.angform=='atas')});
+async function anggota(){window.__lbSeq=(window.__lbSeq||0)+1;
+ if(!API_URL)return buka('<h2>Anggota</h2>'+tab(1)+'<p>Penyimpanan belum tersambung.</p>');
+ if(!tok&&!adm())return form(false);
+ buka('<h2>Anggota</h2>'+tab(1)+'<p>Memuat daftar…</p>');
+ try{const j=await kirim({anggota:'daftar',token:tok,pin:adm()?pin:''});
+  if(!j.ok){if(!adm()){tok='';sl('anggotaTok','');return form(false,j.pesan)}return buka('<h2>Anggota</h2>'+tab(1)+`<p>${esc(j.pesan)}</p>`)}
+  daf=j.daftar;if(j.saya){saya=j.saya;sl('anggotaSaya',JSON.stringify(saya))}daftar()}
+ catch(x){buka('<h2>Anggota</h2>'+tab(1)+'<p>Tidak bisa terhubung. Periksa koneksi.</p>')}}
+function form(atas,pesan){const v=atas?{}:(saya||{}),o=(a,x)=>a.map(y=>`<option${y==x?' selected':''}>${y}</option>`).join('');
+ buka(`<h2>Data anggota</h2>${tab(1)}<p>${esc(pesan||(atas?'Tambahkan data anggota atas namanya.':tok?'Ubah data dirimu.':'Isi data dirimu dulu. Setelah itu daftar anggota IKDH Bone bisa kamu lihat. Alumni maupun bukan alumni sama-sama anggota.'))}</p>
+ <form class="fang" id="fang"><input id="an" placeholder="Nama lengkap" maxlength="60" required value="${esc(v.nama||'')}">
+ <select id="as">${o(['Alumni','Bukan alumni'],v.status)}</select>
+ <div class="fang" id="aal"><input id="aag" placeholder="Angkatan (nama atau nomor)" maxlength="40" value="${esc(v.angkatan||'')}"><input id="ath" type="number" placeholder="Tahun lulus" min="1980" max="2100" value="${esc(v.tahun||'')}"></div>
+ <div class="fang" id="abk" hidden><select id="ahb">${o(['Keluarga alumni','Rekan atau mahasiswa','Simpatisan','Lainnya'],v.hubungan)}</select><input id="atg" type="number" placeholder="Tahun bergabung" min="1980" max="2100" value="${esc(v.gabung||'')}"></div>
+ <input id="aw" placeholder="Kecamatan / kabupaten" maxlength="60" required value="${esc(v.wilayah||'')}">
+ <input id="aad" placeholder="Alamat lengkap (opsional, hanya terlihat pengurus)" maxlength="120" value="${esc(v.alamat||'')}">
+ <input id="ahp" type="tel" inputmode="tel" placeholder="Nomor HP / WhatsApp" maxlength="20" required value="${esc(v.hp||'')}">
+ <label><input type="checkbox" id="aht"${v.tampil?' checked':''}> Nomor HP boleh dilihat anggota lain</label>
+ <label><input type="checkbox" id="aset" required> Saya setuju data ini disimpan pengurus IKDH Bone untuk keperluan kepengurusan.</label>
+ <button class="rtutup">Simpan</button></form>`);
+ const sw=()=>{const al=$('as').value=='Alumni';$('aal').hidden=!al;$('abk').hidden=al;$('aag').required=al};sw();$('as').onchange=sw;
+ $('fang').onsubmit=async e=>{e.preventDefault();const o={anggota:'simpan',token:atas?'':tok,pin:atas?pin:'',nama:$('an').value,status:$('as').value,angkatan:$('aag').value,tahun:$('ath').value,hubungan:$('ahb').value,gabung:$('atg').value,wilayah:$('aw').value,alamat:$('aad').value,hp:$('ahp').value,tampil:$('aht').checked,setuju:$('aset').checked};
+  try{const j=await kirim(o);if(!j.ok)return kabar(j.pesan);if(!atas){tok=j.token;sl('anggotaTok',tok);saya={nama:o.nama,status:o.status,angkatan:o.angkatan,tahun:o.tahun,hubungan:o.hubungan,gabung:o.gabung,wilayah:o.wilayah,alamat:o.alamat,hp:o.hp,tampil:o.tampil};sl('anggotaSaya',JSON.stringify(saya))}anggota()}catch(x){kabar('Gagal menyimpan. Periksa koneksi.')}}}
+const wa=h=>{let n=String(h).replace(/\D/g,'');if(n.startsWith('0'))n='62'+n.slice(1);return 'https://wa.me/'+n};
+function daftar(){const kel=[...new Set(daf.filter(x=>x.status=='Alumni'&&x.angkatan).map(x=>x.angkatan))].sort();
+ buka(`<h2>Anggota IKDH Bone</h2>${tab(1)}<p id="aring"></p><div class="ang-f"><input id="aq" type="search" placeholder="Cari nama atau wilayah"><select id="af"><option value="">Semua</option><option value="Alumni">Alumni</option><option value="Bukan alumni">Bukan alumni</option>${kel.map(k=>`<option value="a:${esc(k)}">Angkatan ${esc(k)}</option>`).join('')}</select></div><div id="alist"></div>
+ ${tok?'<button type="button" class="ln2 sesi-b" data-angform="saya">Ubah data saya</button>':''}${adm()?'<button type="button" class="ln2 sesi-b" data-angform="atas">Tambah anggota</button>':''}`);
+ $('aq').oninput=$('af').onchange=isiDaftar;isiDaftar()}
+function isiDaftar(){const q=$('aq').value.toLowerCase(),f=$('af').value,x=daf.filter(r=>(!f||(f[0]=='a'&&f[1]==':'?r.angkatan==f.slice(2):r.status==f))&&(r=>(r.nama+' '+r.wil+' '+r.kel).toLowerCase().includes(q))(r));
+ $('aring').innerHTML=`<small>${daf.length} anggota · ${daf.filter(r=>r.status=='Alumni').length} alumni · ${daf.filter(r=>r.status!='Alumni').length} bukan alumni</small>`;
+ $('alist').innerHTML=x.map(r=>`<div class="ang-b"><span><b>${esc(r.nama)}</b><small>${esc(r.kel)} · ${esc(r.wil)}</small>${r.alamat?`<small>${esc(r.alamat)}</small>`:''}</span>${r.hp?`<a href="${wa(r.hp)}" target="_blank" rel="noopener">WA</a>`:''}${adm()?`<button type="button" data-hapusang="${esc(r.id)}" aria-label="Hapus ${esc(r.nama)}">Hapus</button>`:''}</div>`).join('')||'<p><small>Tidak ada yang cocok.</small></p>'}
+})();
+</script>
 </body></html>
