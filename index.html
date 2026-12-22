@@ -745,8 +745,8 @@ if(!j.ok)return buka(`<p>${esc(j.pesan)}</p>`);if(j.ikut===undefined)return buka
 gambar(j,msg)}
 catch(e){if(!hidup(my))return;if(c){const m=I.querySelector('.kmuat');if(m){m.textContent='Tidak tersambung. Menampilkan data tersimpan.';m.classList.add('galat')}}else if(!tulis)buka('<p>Tidak bisa terhubung. Periksa koneksi.</p>')}}
 async function dokumen(){const my=++window.__lbSeq;let d=null;try{d=JSON.parse(localStorage.getItem('cacheDok')||'null')}catch(e){}
-const tampilD=x=>buka('<h2>Dokumen</h2>'+tabDok()+(x.filter(r=>/^https:\/\//.test(r[1])).map(r=>`<div class="dok2"><b>${esc(r[0])}</b><span>${embedDok(r[1])?`<button type="button" data-baca="${esc(r[1])}" data-jud="${esc(r[0])}">Baca di sini</button>`:''}<a href="${esc(r[1])}" target="_blank" rel="noopener">${embedDok(r[1])?'Buka di Google':'Buka'} ›</a></span></div>`).join('')||'<p>Belum ada dokumen. Pengurus dapat menambahkannya di tab “Dokumen” pada spreadsheet.</p>'));
-if(d)tampilD(d);else buka('<h2>Dokumen</h2>'+tabDok()+skel(3));
+const tampilD=x=>buka(htmlDok(x));
+if(d)tampilD(d);else buka(htmlDokHead(null)+skel(3));
 try{const baru=baris(await ambil('Dokumen'),'Judul',2);try{localStorage.setItem('cacheDok',JSON.stringify(baru))}catch(e){}if(hidup(my))tampilD(baru)}catch(e){if(!d&&hidup(my))tampilD([])}}
 if(SHEET_ID)setTimeout(()=>ambil('Dokumen').then(t=>{try{localStorage.setItem('cacheDok',JSON.stringify(baris(t,'Judul',2)))}catch(e){}}).catch(()=>{}),4500);
 addEventListener('click',e=>{if(e.target.closest('[data-v=dok]')){e.stopImmediatePropagation();dokumen();return}const t=e.target.closest('[data-hadir]');if(t)hadir(t.dataset.hadir)},true);
@@ -1779,6 +1779,84 @@ const buka=(u,jud)=>{const e=window.embedDok(u);if(!e)return;
  dlg.innerHTML=`<header><b></b><a target="_blank" rel="noopener">Buka di Google</a><button type="button" data-tutupbaca>Tutup</button></header><iframe title="Isi dokumen" allow="fullscreen" referrerpolicy="no-referrer"></iframe><p>Kalau dokumen tidak tampil atau meminta masuk, ketuk “Buka di Google”.</p>`;
  dlg.querySelector('b').textContent=jud;dlg.querySelector('a').href=u;dlg.querySelector('iframe').src=e;if(!dlg.open)dlg.showModal()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-baca]');if(b)return buka(b.dataset.baca,b.dataset.jud);if(e.target.closest('[data-tutupbaca]')&&dlg)dlg.close()});
+})();
+</script>
+<style>
+/* ---- Dokumen ---- */
+.tabd{padding:4px;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:99px}.tabd button{box-shadow:none;background:transparent;border-radius:99px;color:var(--mut)}.tabd button.on{background:var(--acc);color:#fff}
+.dkh h2{margin:0}.dkh small{color:var(--mut)}
+#dq{width:100%;box-sizing:border-box;min-width:0!important;margin:4px 0 2px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+.dkc{display:flex;align-items:center;gap:12px;padding:12px;margin-top:10px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 16px #8aa4d422}
+.dkc[hidden]{display:none}
+.dki{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:11px;letter-spacing:.03em;background:linear-gradient(135deg,#6b72c9,#4b3fd6)}
+.dkc[data-t=doc] .dki{background:linear-gradient(135deg,#4f9bff,#2563eb)}.dkc[data-t=xls] .dki{background:linear-gradient(135deg,#34c47c,#0f9d58)}.dkc[data-t=ppt] .dki{background:linear-gradient(135deg,#ffcb3d,#f09a00)}.dkc[data-t=pdf] .dki{background:linear-gradient(135deg,#ff7a6b,#db4437)}
+.dkb{flex:1;min-width:0;color:inherit;text-decoration:none;cursor:pointer}.dkb b{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.dkb small{display:block;margin-top:2px;color:var(--mut);font-size:12px}
+.dka{flex:none;display:flex;gap:6px;align-items:center}.dka button,.dka a{display:grid;place-items:center;min-width:38px;height:38px;padding:0 12px;border:0;border-radius:99px;font-weight:700;font-size:13px;text-decoration:none;background:#eceeff;color:var(--acc)}.dka button{background:var(--acc);color:#fff}
+html.malam .dka a{background:#23265a;color:#c9cbf5}
+.dkos{text-align:center;padding:28px 16px;color:var(--mut)}.dkos b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+.dnot{text-align:center;color:var(--mut);font-size:13px}
+/* ---- Galeri ---- */
+.gsum{display:flex;align-items:baseline;gap:10px;margin:2px 0 10px}.gsum b{font-size:22px}.gsum span{color:var(--mut);font-size:13px}
+.gchips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}.gchips::-webkit-scrollbar{display:none}
+.gchips button{flex:none;padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-weight:600;font-size:13px}.gchips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.galh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.galh h3{margin:2px 0 0;font-size:17px}.gcount{flex:none;padding:5px 11px;border-radius:99px;background:#eceeff;color:var(--acc);font-size:12px;font-weight:700}
+html.malam .gcount{background:#23265a;color:#c9cbf5}
+.gal .foto{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;overflow:visible}
+.gal .foto .f{position:relative;display:block;aspect-ratio:1;overflow:hidden;border-radius:14px}
+.gal .foto .f:first-child{grid-column:1/-1;aspect-ratio:16/9}
+.gal .foto .f a{display:block;width:100%;height:100%}
+.gal .foto img{width:100%;height:100%;object-fit:cover;border:0;border-radius:14px;transition:transform .3s}
+.gal .foto .f:active img{transform:scale(1.03)}
+.gkos{text-align:center;padding:34px 16px}.gkos b{display:block;font-size:17px;margin-bottom:6px}.gkos small{color:var(--mut)}
+/* ---- Penampil foto ---- */
+#lbFoto{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:#05071a;color:#fff;overflow:hidden}
+#lbFoto[open]{display:flex;flex-direction:column;animation:fbmuncul .25s ease-out}
+#lbFoto::backdrop{background:#000}
+#lbFoto .lbh{display:flex;align-items:center;justify-content:space-between;padding:max(12px,env(safe-area-inset-top)) 14px 8px}
+#lbFoto .lbc{font-weight:700;font-size:14px;opacity:.9}
+#lbFoto button,#lbFoto a{border:0;border-radius:99px;background:#ffffff22;color:#fff;font-weight:700;font-size:13px;text-decoration:none;padding:9px 14px}
+#lbFoto .lbs{position:relative;flex:1;min-height:0;display:grid;place-items:center}
+#lbFoto img{max-width:100%;max-height:100%;object-fit:contain;touch-action:pan-y}
+#lbFoto .lbp,#lbFoto .lbn{position:absolute;top:50%;translate:0 -50%;width:44px;height:44px;padding:0;font-size:22px;background:#00000066}
+#lbFoto .lbp{left:8px}#lbFoto .lbn{right:8px}
+#lbFoto .lbp[hidden],#lbFoto .lbn[hidden],#lbFoto .lbo[hidden]{display:none}
+#lbFoto .lbf{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px max(14px,env(safe-area-inset-bottom))}
+#lbFoto .lbt{min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<script>
+// Dokumen: kartu dengan ikon jenis berkas, pencarian bila banyak
+window.htmlDokHead=n=>`<div class="dkh"><h2>Dokumen</h2><small>${n==null?'Memuat…':n+' dokumen'}</small></div>`+tabDok();
+const jenisDok=u=>{try{const x=new URL(u),p=x.pathname;if(x.hostname=='docs.google.com'){if(/\/document\//.test(p))return['doc','DOC','Google Docs'];if(/\/spreadsheets\//.test(p))return['xls','XLS','Google Sheets'];if(/\/presentation\//.test(p))return['ppt','PPT','Google Slides']}if(x.hostname=='drive.google.com')return['pdf','FILE','File di Google Drive'];return['tautan','LINK',x.hostname.replace(/^www\./,'')]}catch(e){}return['tautan','LINK','Tautan']};
+window.htmlDok=x=>{const r=x.filter(v=>/^https:\/\//.test(v[1]));
+ if(!r.length)return htmlDokHead(0)+'<div class="dkos"><b>Belum ada dokumen</b>Pengurus dapat menambahkannya di tab “Dokumen” pada spreadsheet.</div>';
+ return htmlDokHead(r.length)+(r.length>4?'<input id="dq" type="search" placeholder="Cari dokumen" aria-label="Cari dokumen">':'')+'<div id="dlist">'+r.map(v=>{const[t,l,n]=jenisDok(v[1]),em=embedDok(v[1]),u=esc(v[1]),j=esc(v[0]);
+  return `<article class="dkc" data-t="${t}"><div class="dki">${l}</div>${em?`<div class="dkb" role="button" tabindex="0" data-baca="${u}" data-jud="${j}"><b>${j}</b><small>${n}</small></div>`:`<a class="dkb" href="${u}" target="_blank" rel="noopener"><b>${j}</b><small>${n}</small></a>`}<div class="dka">${em?`<button type="button" data-baca="${u}" data-jud="${j}">Baca</button><a href="${u}" target="_blank" rel="noopener" aria-label="Buka di Google">↗</a>`:`<a href="${u}" target="_blank" rel="noopener">Buka</a>`}</div></article>`}).join('')+'</div><p class="dnot" id="dnot" hidden>Tidak ada dokumen yang cocok.</p>'};
+document.addEventListener('input',e=>{if(e.target.id!='dq')return;const q=e.target.value.toLowerCase();let n=0;document.querySelectorAll('#dlist .dkc').forEach(c=>{const ok=c.textContent.toLowerCase().includes(q);c.hidden=!ok;if(ok)n++});const t=document.getElementById('dnot');if(t)t.hidden=n>0});
+document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches&&e.target.matches('.dkb[data-baca]')){e.preventDefault();e.target.click()}});
+// Galeri: ringkasan, penyaring, album dengan sampul, dan penampil foto
+(()=>{
+let galF='';
+const hitung=k=>(FOTO[k]||[]).length;
+galeri=function(){const tl=A.filter(r=>hitung(r[2])).map(r=>({k:r[2],b:r[0],r:0})),rt=Object.keys(FOTO).filter(k=>hitung(k)&&!A.some(r=>r[2]==k)&&/ · \d{4}-\d{2}-\d{2}$/.test(k)).map(k=>({k,b:'Rutin',r:1})),al=[...tl,...rt];
+ if(!al.length)return '<div class="box gkos"><b>Belum ada foto kegiatan</b><small>Foto yang diunggah pengurus akan tampil di sini.</small></div>';
+ const bl=[...new Set(tl.map(x=>x.b))];if(galF&&galF!='Rutin'&&!bl.includes(galF)||galF=='Rutin'&&!rt.length)galF='';
+ const tampil=al.filter(x=>!galF||(galF=='Rutin'?x.r:x.b==galF)).reverse(),n=tampil.reduce((a,x)=>a+hitung(x.k),0);
+ const chip=(v,t)=>`<button type="button" data-gf="${esc(v)}" class="${galF==v?'on':''}">${esc(t)}</button>`;
+ return `<div class="gsum"><b>${n} foto</b><span>${tampil.length} kegiatan</span></div><div class="gchips">${chip('','Semua')}${bl.slice().reverse().map(b=>chip(b,b)).join('')}${rt.length?chip('Rutin','Rutin'):''}</div><div class="list gal">${tampil.map(x=>`<section class="box"><div class="galh"><div><small>${esc(x.r?'Kegiatan rutin':x.b)}</small><h3>${esc(x.k)}</h3></div><span class="gcount">${hitung(x.k)} foto</span></div>${foto(x.k)}</section>`).join('')}</div>`};
+document.addEventListener('click',e=>{const c=e.target.closest('[data-gf]');if(c){galF=c.dataset.gf;draw()}});
+// penampil foto layar penuh dengan geser dan tombol panah
+let dlg=null,ls=[],i=0,kj='';
+const besar=u=>/^data:image\//.test(u)?u:'https://drive.google.com/thumbnail?id='+encodeURIComponent(u)+'&sz=w1600',asli=u=>/^data:/.test(u)?'':'https://drive.google.com/file/d/'+encodeURIComponent(u)+'/view';
+const tunjuk=()=>{const im=dlg.querySelector('img'),o=asli(ls[i]),a=dlg.querySelector('.lbo');im.alt='Foto '+kj;im.src=besar(ls[i]);dlg.querySelector('.lbc').textContent=(i+1)+' / '+ls.length;dlg.querySelector('.lbt').textContent=kj;a.hidden=!o;if(o)a.href=o;dlg.querySelector('.lbp').hidden=dlg.querySelector('.lbn').hidden=ls.length<2;if(ls[i+1]){const p=new Image();p.src=besar(ls[i+1])}};
+const geser=d=>{if(ls.length<2)return;i=(i+d+ls.length)%ls.length;tunjuk()};
+const bukaLb=(k,idx)=>{ls=FOTO[k]||[];if(!ls.length)return;kj=k;i=Math.min(idx,ls.length-1);
+ if(!dlg){dlg=document.createElement('dialog');dlg.id='lbFoto';dlg.setAttribute('aria-label','Penampil foto');dlg.innerHTML='<div class="lbh"><span class="lbc"></span><button type="button" class="lbx">Tutup</button></div><div class="lbs"><button type="button" class="lbp" aria-label="Foto sebelumnya">‹</button><img alt=""><button type="button" class="lbn" aria-label="Foto berikutnya">›</button></div><div class="lbf"><span class="lbt"></span><a class="lbo" target="_blank" rel="noopener">Buka asli</a></div>';document.body.append(dlg);
+  dlg.addEventListener('close',()=>{dlg.querySelector('img').src=''});
+  dlg.addEventListener('click',e=>{if(e.target.closest('.lbx')||e.target==dlg)dlg.close();else if(e.target.closest('.lbp'))geser(-1);else if(e.target.closest('.lbn'))geser(1)});
+  dlg.addEventListener('keydown',e=>{if(e.key=='ArrowLeft')geser(-1);if(e.key=='ArrowRight')geser(1)});
+  let x0=null;dlg.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});dlg.addEventListener('touchend',e=>{if(x0==null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>50)geser(d<0?1:-1)},{passive:true})}
+ tunjuk();if(!dlg.open)dlg.showModal()};
+document.addEventListener('click',e=>{const f=e.target.closest('.foto .f');if(!f||e.target.closest('[data-hapus]'))return;const h=f.querySelector('[data-hapus]');if(!h)return;e.preventDefault();e.stopImmediatePropagation();bukaLb(h.dataset.k,[...f.parentElement.children].indexOf(f))},true);
 })();
 </script>
 </body></html>
