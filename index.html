@@ -1729,14 +1729,15 @@ try{saya=JSON.parse(ls('anggotaSaya')||'null')}catch(e){}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-tabd]');if(b){if(b.dataset.tabd=='ang')anggota();else{window.__lbSeq=(window.__lbSeq||0)+1;$('nav').querySelector('[data-v=dok]').click()}return}
  const h=e.target.closest('[data-hapusang]');if(h){if(!await tanya('Hapus data anggota ini?',false))return;try{const j=await kirim({anggota:'hapus',id:h.dataset.hapusang,pin});if(!j.ok)return kabar(j.pesan);daf=daf.filter(x=>x.id!=h.dataset.hapusang);isiDaftar()}catch(x){kabar('Gagal menghapus. Periksa koneksi.')}}
  const t=e.target.closest('[data-angform]');if(t)form(t.dataset.angform=='atas')});
-async function anggota(){window.__lbSeq=(window.__lbSeq||0)+1;
+async function anggota(){const my=(window.__lbSeq=(window.__lbSeq||0)+1);
  if(!API_URL)return buka('<h2>Anggota</h2>'+tab(1)+'<p>Penyimpanan belum tersambung.</p>');
  if(!tok&&!adm())return form(false);
  buka('<h2>Anggota</h2>'+tab(1)+'<p>Memuat daftar…</p>');
  try{const j=await kirim({anggota:'daftar',token:tok,pin:adm()?pin:''});
-  if(!j.ok){if(!adm()){tok='';sl('anggotaTok','');return form(false,j.pesan)}return buka('<h2>Anggota</h2>'+tab(1)+`<p>${esc(j.pesan)}</p>`)}
+  if(my!=window.__lbSeq||!L.open)return;
+  if(!j.ok){if(!adm()&&/Isi data dirimu/.test(j.pesan||'')){tok='';sl('anggotaTok','');return form(false,j.pesan)}return buka('<h2>Anggota</h2>'+tab(1)+`<p>${esc(j.pesan)}</p>`)}
   daf=j.daftar;if(j.saya){saya=j.saya;sl('anggotaSaya',JSON.stringify(saya))}daftar()}
- catch(x){buka('<h2>Anggota</h2>'+tab(1)+'<p>Tidak bisa terhubung. Periksa koneksi.</p>')}}
+ catch(x){if(my==window.__lbSeq&&L.open)buka('<h2>Anggota</h2>'+tab(1)+'<p>Tidak bisa terhubung. Periksa koneksi.</p>')}}
 function form(atas,pesan){const v=atas?{}:(saya||{}),o=(a,x)=>a.map(y=>`<option${y==x?' selected':''}>${y}</option>`).join('');
  buka(`<h2>Data anggota</h2>${tab(1)}<p>${esc(pesan||(atas?'Tambahkan data anggota atas namanya.':tok?'Ubah data dirimu.':'Isi data dirimu dulu. Setelah itu daftar anggota IKDH Bone bisa kamu lihat. Alumni maupun bukan alumni sama-sama anggota.'))}</p>
  <form class="fang" id="fang"><input id="an" placeholder="Nama lengkap" maxlength="60" required value="${esc(v.nama||'')}">
@@ -1748,8 +1749,9 @@ function form(atas,pesan){const v=atas?{}:(saya||{}),o=(a,x)=>a.map(y=>`<option$
  <input id="ahp" type="tel" inputmode="tel" placeholder="Nomor HP / WhatsApp" maxlength="20" required value="${esc(v.hp||'')}">
  <label><input type="checkbox" id="aht"${v.tampil?' checked':''}> Nomor HP boleh dilihat anggota lain</label>
  <label><input type="checkbox" id="aset" required> Saya setuju data ini disimpan pengurus IKDH Bone untuk keperluan kepengurusan.</label>
- <button class="rtutup">Simpan</button></form>`);
+ <button class="rtutup">Simpan</button></form>${tok&&!atas?'<button type="button" class="hd-batal" id="ahapus">Hapus data saya</button>':''}`);
  const sw=()=>{const al=$('as').value=='Alumni';$('aal').hidden=!al;$('abk').hidden=al;$('aag').required=al};sw();$('as').onchange=sw;
+ const ah=$('ahapus');if(ah)ah.onclick=async()=>{if(!await tanya('Hapus datamu dari database anggota? Untuk melihat daftar lagi, kamu perlu mengisi data ulang.',false))return;try{const j=await kirim({anggota:'hapus',token:tok});if(!j.ok)return kabar(j.pesan);tok='';sl('anggotaTok','');sl('anggotaSaya','');saya=null;daf=[];form(false,'Datamu sudah dihapus.')}catch(x){kabar('Gagal menghapus. Periksa koneksi.')}};
  $('fang').onsubmit=async e=>{e.preventDefault();const o={anggota:'simpan',token:atas?'':tok,pin:atas?pin:'',nama:$('an').value,status:$('as').value,angkatan:$('aag').value,tahun:$('ath').value,hubungan:$('ahb').value,gabung:$('atg').value,wilayah:$('aw').value,alamat:$('aad').value,hp:$('ahp').value,tampil:$('aht').checked,setuju:$('aset').checked};
   try{const j=await kirim(o);if(!j.ok)return kabar(j.pesan);if(!atas){tok=j.token;sl('anggotaTok',tok);saya={nama:o.nama,status:o.status,angkatan:o.angkatan,tahun:o.tahun,hubungan:o.hubungan,gabung:o.gabung,wilayah:o.wilayah,alamat:o.alamat,hp:o.hp,tampil:o.tampil};sl('anggotaSaya',JSON.stringify(saya))}anggota()}catch(x){kabar('Gagal menyimpan. Periksa koneksi.')}}}
 const wa=h=>{let n=String(h).replace(/\D/g,'');if(n.startsWith('0'))n='62'+n.slice(1);return 'https://wa.me/'+n};
