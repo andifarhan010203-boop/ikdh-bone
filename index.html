@@ -1899,4 +1899,29 @@ html.malam #bacaDok footer.sorot{background:#3d2e08;color:#ffd36b}
 #galatMuat button{min-height:40px;margin-top:6px;padding:0 16px;border:0;border-radius:99px;background:var(--acc);color:#fff;font-weight:700;font-size:13px}
 html.malam #galatMuat{background:#3d2e08;color:#ffd36b}
 </style>
+<style id="rapi">
+/* Perapian UI v20. Hapus blok ini untuk kembali ke tampilan lama. */
+/* 1. teks kecil */
+#next small,#kstrip small,.pgt small,.pgtile small,.ket .pgk,#tide small,#cap,header small{font-size:12px!important;letter-spacing:.02em!important;line-height:1.4}
+#kstrip .kq{font-size:15px!important}
+/* 2. agenda di atas, selebar layar */
+#duakartu{display:flex!important;flex-direction:column!important;gap:12px}
+#duakartu>#next{order:-1}
+#duakartu>#next,#duakartu>#kstrip{width:100%!important;margin:0!important;min-height:0!important;height:auto!important}
+#next h3{font-size:20px!important}
+/* 3. progres ringkas */
+#stat.v2 .pgring,#stat.v2 .pgi,#stat.v2 .pgtile small{display:none!important}
+#stat.v2 .pgtile button{min-height:0!important;padding:10px 12px!important}
+/* 4. Timeline lebih pendek */
+#tide.peta{height:184px!important;margin-top:6px!important}
+#tide.peta button{top:10px!important;height:150px!important}
+#tide ul{display:none!important}
+#tide em{font-size:40px!important}
+#out .catat{display:none!important}
+/* 5. satu warna utama */
+#duakartu>#kstrip[data-w]{--g:#2c2d5e!important;--s:transparent!important;background:#2c2d5e!important}
+#duakartu>#next{background:#4745c4!important}
+#nav button span{background:#4745c4!important;box-shadow:0 4px 0 #2b2a80!important}
+#tide button,#tide.peta button{--h:235!important}
+</style>
 </body></html>
