@@ -1942,4 +1942,41 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.matches('img.knota')||t.matches('img[alt^="Foto "]')&&!t.closest('a,button,dialog#lbFoto,dialog#lihat,dialog#zum'))buka(t.src)});
 })();
 </script>
+<style>
+#umum{margin:12px 0;padding:14px 16px;border-radius:18px;background:var(--card);border-left:5px solid #e0a52e}
+#umum p{margin:6px 0 0;font-size:14px;line-height:1.45;white-space:pre-line}
+body[data-hal=isi] #umum{display:none}
+#lap{box-sizing:border-box;width:100%;height:100%;max-width:100%;max-height:100%;margin:0;border:0;padding:16px;background:#fff;color:#111;font-size:14px}
+#lap table{font-size:12px;overflow-wrap:anywhere;width:100%;border-collapse:collapse;margin-bottom:14px}#lap :is(td,th){border:1px solid #bbb;padding:5px 7px;text-align:left}
+#lap button{min-height:44px;padding:0 18px;margin:0 8px 12px 0;border:0;border-radius:99px;background:#4745c4;color:#fff;font-weight:700}
+#menuUrus{display:flex;gap:8px;margin:12px 16px}#menuUrus button{flex:1;min-height:48px;border:0;border-radius:14px;background:#4745c4;color:#fff;font-weight:700}
+@media print{body>*:not(#lap){display:none!important}#lap{position:static;height:auto;max-height:none;overflow:visible;padding:0}#lap button{display:none}}
+</style>
+<script>
+(()=>{const h=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const post=o=>fetch(API_URL,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json());
+/* 1. Pengumuman: tab "Pengumuman", kolom Pengumuman | Keterangan */
+const umum=()=>{const n='__umum'+Date.now(),s=document.createElement('script');window[n]=r=>{const t=r.table;s.remove();if(!t||t.cols[0].label.trim()!='Pengumuman')return;
+ const isi=t.rows.map(x=>x.c.map(c=>c&&(c.f||c.v)||'')).filter(x=>x[0]).slice(-3).reverse();document.getElementById('umum')?.remove();if(!isi.length)return;
+ document.querySelector('header').insertAdjacentHTML('afterend','<section id="umum" aria-label="Pengumuman">'+isi.map(x=>`<p><b>📣 ${h(x[0])}</b>${x[1]?'\n'+h(x[1]):''}</p>`).join('')+'</section>')};
+ s.src=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?headers=1&sheet=Pengumuman&tqx=out:json;responseHandler:${n}`;document.head.append(s)};
+umum();
+/* 3 & 4. Rekap dan laporan (pengurus) */
+const d=document.createElement('dialog');d.id='lap';document.body.append(d);
+const buka=isi=>{d.innerHTML='<button data-t>Tutup</button><button data-c>Cetak / simpan PDF</button>'+isi;if(!d.open)d.showModal()};
+d.onclick=e=>{if(e.target.matches('[data-t]'))d.close();if(e.target.matches('[data-c]'))window.print()};
+const tabel=(k,b)=>`<table><tr>${k.map(x=>`<th>${h(x)}</th>`).join('')}</tr>${b.map(r=>`<tr>${r.map(x=>`<td>${h(x)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${k.length}">Belum ada data</td></tr>`}</table>`;
+const rekap=async()=>{try{const j=await post({hadir:'rekapAnggota',pin});if(!j.ok||!j.orang)return `<p>Rekap kehadiran belum tersedia: ${h(j.pesan||'Apps Script belum diperbarui')}</p>`;
+ return `<p>${j.total} kegiatan tercatat</p>`+tabel(['Nama','Jumlah ikut','Persentase'],j.orang.sort((a,b)=>b.ikut-a.ikut).map(o=>[o.nama,o.ikut,j.total?Math.round(o.ikut/j.total*100)+'%':'-']))}catch(e){return '<p>Rekap kehadiran gagal dimuat. Periksa koneksi.</p>'}};
+const lpj=async()=>{buka('<p>Menyusun laporan…</p>');let kas='<p>Data kas gagal dimuat.</p>';
+ try{const j=await post({kas:'lihat'});if(j.ok){const v=j.data.filter(x=>!x.batal),jm=r=>v.filter(x=>r.test(x.jenis)).reduce((a,x)=>a+x.jumlah,0),rp=n=>'Rp '+n.toLocaleString('id-ID'),m=jm(/masuk/i),k=jm(/keluar/i);
+ kas=`<p>Masuk ${rp(m)} · Keluar ${rp(k)} · <b>Saldo ${rp(m-k)}</b></p>`+tabel(['Tanggal','Jenis','Keterangan','Jumlah'],v.map(x=>[x.tgl,x.jenis,x.ket,rp(x.jumlah)]))}}catch(e){}
+ const contoh=!window.diambil?'<p><b>PERINGATAN: jadwal di bawah ini belum diambil dari spreadsheet (data lama/bawaan).</b></p>':'';
+ buka(`<h2>Laporan Kegiatan IKDH Cabang Bone</h2><p>Dibuat ${new Date().toLocaleDateString('id-ID',{dateStyle:'long'})}</p>${contoh}<h3>Kegiatan</h3>${tabel(['Bulan','Kegiatan','Divisi','Status'],A.map(r=>[r[0],r[2],r[3],r[5]]))}<h3>Kas</h3>${kas}<h3>Kehadiran anggota</h3>${await rekap()}`)};
+const m=document.createElement('div');m.id='menuUrus';m.innerHTML='<button type="button">Rekap kehadiran</button><button type="button">Laporan LPJ</button>';document.getElementById('profil').append(m);
+m.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(!pin)return tanya('Masuk sebagai Pengurus dulu.',undefined,false);
+ if(b.textContent=='Laporan LPJ')return lpj();buka('<p>Memuat…</p>');buka('<h2>Rekap kehadiran anggota</h2>'+await rekap())};
+new MutationObserver(()=>m.hidden=!pin).observe(document.getElementById('profil'),{attributes:true});m.hidden=!pin;
+})();
+</script>
 </body></html>
